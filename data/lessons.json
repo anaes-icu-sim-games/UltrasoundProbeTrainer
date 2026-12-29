@@ -1,0 +1,1173 @@
+{
+ "_note": "Learning packages, one for each menu section that has lessons (lesson numbers follow the menu). Each lesson sets up the needle and probe, says which movements are allowed, whether the 3D guide view shows, and lists steps. A step is done when its check has held for a moment (or, for confirm_tip, when the learner presses 'I can see the tip' and is right). Checks: tip_in_view, tip_lost, shaft_partial, pose (key, min/max), reach_nerve, confirm_tip, all (list), midline, nerve_on_line (max_mm), confirm_settings (a list of nerve_depth, gain and frequency checks, each with its own hint; done when the learner presses the button and every check is right). Needle: entry_y_mm, angle_deg, yaw_deg, length_mm. Probe: x, y, turn, heel, rock, pressure. Movements: slide, turn, rock, heel, press, needle. Machine lessons also have controls (which machine controls show), and each step's set gives the settings it starts from: depth_step, gain, frequency, midline and deeper_mm (moves the nerve and vessels down). why is shown once a step is done. Lessons with kind probe_choice show the same target through a linear and a curved probe and ask which to choose: nerve, artery and vein are [x, depth, radius] in mm, and each probe has its depth_mm and mhz. A lesson with hidden true is left out of the menu and of Next lesson. Lessons with follow have a needle that moves by itself until stop_short_mm from the nerve (check: follow): needle_mm_s, slide_mm_s and angle_deg_s are speeds for that lesson, advice_mm is the longest blind stretch to aim for, and hints are shown when the tip is lost or found. With hands_on the learner holds a button to advance instead, and the lesson ends when they stop beside the nerve with the tip in view. slips are accidental probe movements: each comes somewhere between the two at_mm depths of needle, slides or fans by the amount given over slip_s seconds, and slips_used picks that many at random. A needle with yaw_either_way_deg is aimed that far across the beam, to either side. Needle crossing sets up an out-of-plane needle: angle_deg, tip_depth_mm and entry_x_mm are each a number or a pair to pick between at random. Probe from_tip_mm starts the probe short of the tip (minus, over the shaft), and with beyond one of the later needles starts past it. slide_mm_s is the slide speed for one lesson. Check beyond_tip: the beam is past the tip, so no needle shows; off_needle is the hint if the learner goes off the other end. A lesson with reveal has one needle for each step, called with 'I can see the tip': a right call shows the 3D view until 'Next needle', and right, shaft and nothing are what the learner is told. A crossing needle without tip_depth_mm starts with its tip in the beam. creep, with hands_on, is for advancing such a needle in small steps: too_far_mm is how far ahead of the tip the beam may be before the learner is told, and advice_mm is the longest advance to make without seeing the tip.",
+ "packages": [
+  {
+   "id": "machine",
+   "title": "Optimising the settings of the machine",
+   "intro": "One control at a time, then all of them together. Change the setting, look at the image, and press the button when you think it is right.",
+   "lessons": [
+    {
+     "id": "m_depth",
+     "title": "2.1 Depth",
+     "intro": "Depth sets how far down the image goes. Aim for the target in the lower half of the screen, with some space left below it.",
+     "movements": [],
+     "controls": [
+      "depth"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 30.0
+     },
+     "done_text": "Too deep wastes the screen and makes everything small. Too shallow hides the target and whatever lies beneath it.",
+     "steps": [
+      {
+       "text": "The image is set too deep. The nerve is the round grey structure. Change the depth until it sits in the lower half of the screen, then press the button.",
+       "set": {
+        "depth_step": 4
+       },
+       "check": {
+        "type": "confirm_settings",
+        "checks": [
+         {
+          "type": "nerve_depth",
+          "min_centre": 0.5,
+          "max_bottom": 0.9,
+          "too_deep": "Not yet: the nerve is small and high up, and most of the screen is wasted below it. Try a shallower setting.",
+          "too_shallow": "Not yet: there is no room left below the nerve. Go a little deeper."
+         }
+        ]
+       },
+       "why": "Good. The nerve is larger, and you can still see what lies below it."
+      },
+      {
+       "text": "This patient's nerve is deeper, and the image is now too shallow to show it. Find a depth that suits it.",
+       "set": {
+        "depth_step": 1,
+        "deeper_mm": 13.0
+       },
+       "check": {
+        "type": "confirm_settings",
+        "checks": [
+         {
+          "type": "nerve_depth",
+          "min_centre": 0.5,
+          "max_bottom": 0.9,
+          "too_deep": "Not yet: the nerve is small and high up, and most of the screen is wasted below it. Try a shallower setting.",
+          "too_shallow": "Not yet: the nerve is cut off or right at the bottom. Go deeper."
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "m_gain",
+     "title": "2.2 Gain",
+     "intro": "Gain brightens or darkens every echo, noise included. It does not send more sound in, so it cannot bring back an echo that was never there.",
+     "movements": [],
+     "controls": [
+      "gain"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 30.0
+     },
+     "done_text": "Too little gain hides real echoes. Too much turns noise into false ones and fills the vessels with grey.",
+     "steps": [
+      {
+       "text": "This image is too dark. Raise the gain until the tissue is grey, the vessels are still black and the needle stands out.",
+       "set": {
+        "gain": 20
+       },
+       "check": {
+        "type": "confirm_settings",
+        "checks": [
+         {
+          "type": "gain",
+          "min": 40,
+          "max": 70,
+          "low": "Still too dark: the tissue between the structures should show as grey.",
+          "high": "Now too bright: the vessels should stay black."
+         }
+        ]
+       },
+       "why": "Good. The tissue is grey, and the vessels are still black."
+      },
+      {
+       "text": "Now it is too bright. Lower the gain until the vessels are black again and the needle stands out.",
+       "set": {
+        "gain": 95
+       },
+       "check": {
+        "type": "confirm_settings",
+        "checks": [
+         {
+          "type": "gain",
+          "min": 40,
+          "max": 70,
+          "low": "Now too dark: you are losing the tissue and the needle.",
+          "high": "Still too bright: the vessels should look black, not grey."
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "m_freq",
+     "title": "2.3 Frequency",
+     "intro": "High frequency shows finer detail but fades sooner with depth. Low frequency reaches deeper but looks coarser.",
+     "movements": [],
+     "controls": [
+      "frequency"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 30.0
+     },
+     "done_text": "Use the highest frequency that still reaches the target.",
+     "steps": [
+      {
+       "text": "This nerve is about 2 cm deep. Try all three frequencies and choose the one that shows it best.",
+       "set": {
+        "frequency": 2
+       },
+       "check": {
+        "type": "confirm_settings",
+        "checks": [
+         {
+          "type": "frequency",
+          "is": 0,
+          "hints": [
+           "",
+           "You can see it, but a higher frequency also reaches this depth and shows finer detail.",
+           "It reaches, but the picture is coarse. This nerve is shallow, so you can afford a higher frequency."
+          ]
+         }
+        ]
+       },
+       "why": "Yes. The target is shallow, so High reaches it and gives the finest detail."
+      },
+      {
+       "text": "This nerve is about 4.5 cm deep. Which frequency suits it now?",
+       "set": {
+        "frequency": 0,
+        "depth_step": 4,
+        "deeper_mm": 27.0
+       },
+       "check": {
+        "type": "confirm_settings",
+        "checks": [
+         {
+          "type": "frequency",
+          "is": 1,
+          "hints": [
+           "The nerve is fading into the background. High frequency is lost before it gets this deep.",
+           "",
+           "It reaches, but Medium reaches too and shows finer detail."
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "m_probe",
+     "title": "2.6 Probe selection",
+     "kind": "probe_choice",
+     "hidden": true,
+     "intro": "A linear probe has a flat face and usually a high frequency. A curved probe has a rounded face, a lower frequency and a picture that fans out.",
+     "curved": {
+      "face_radius_mm": 60.0,
+      "fan_deg": 60.0
+     },
+     "questions": [
+      {
+       "text": "The nerve is about 2 cm deep. Both pictures show the same place. Which probe would you choose?",
+       "nerve": [
+        2.0,
+        20.0,
+        2.8
+       ],
+       "artery": [
+        9.5,
+        21.0,
+        2.3
+       ],
+       "vein": [
+        14.5,
+        22.5,
+        1.5
+       ],
+       "probes": {
+        "linear": {
+         "depth_mm": 34.0,
+         "mhz": 12.0
+        },
+        "curved": {
+         "depth_mm": 60.0,
+         "mhz": 4.0
+        }
+       },
+       "answer": "linear",
+       "right": "Yes. A shallow target suits the linear probe: high frequency gives the detail, and the picture is just as wide at the skin as it is deeper down.",
+       "wrong": "The curved probe does reach it, but look at the detail. The nerve is small and coarse, because this probe uses a lower frequency. Look at the other picture."
+      },
+      {
+       "text": "This nerve is larger, but about 6 cm deep. Which probe would you choose now?",
+       "nerve": [
+        0.0,
+        65.0,
+        6.0
+       ],
+       "artery": [
+        16.0,
+        69.0,
+        3.6
+       ],
+       "vein": [
+        24.5,
+        71.0,
+        3.0
+       ],
+       "probes": {
+        "linear": {
+         "depth_mm": 80.0,
+         "mhz": 10.0
+        },
+        "curved": {
+         "depth_mm": 90.0,
+         "mhz": 4.0
+        }
+       },
+       "answer": "curved",
+       "right": "Yes. The lower frequency reaches the nerve, and the fan shows more of what lies around it.",
+       "wrong": "The linear probe's high frequency has faded before it gets this deep, so the nerve is lost. Look at the other picture."
+      }
+     ],
+     "done_text": "Linear for shallow targets, curved for deep ones. The change-over is not a fixed depth, so if the target is hard to see, try the other probe."
+    },
+    {
+     "id": "m_midline",
+     "title": "2.4 Midline",
+     "intro": "The centre line on the screen matches the middle of the probe.",
+     "movements": [
+      "slide"
+     ],
+     "controls": [
+      "midline"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 0.0
+     },
+     "probe": {
+      "x": -5.0
+     },
+     "done_text": "The nerve is now under the middle of the probe, so the mark shows where to start an out-of-plane needle. For an in-plane needle, which comes in from the end of the probe, the line helps much less.",
+     "steps": [
+      {
+       "text": "Turn on the midline with the button under the image. A matching mark appears on the middle of the probe in the 3D view.",
+       "set": {
+        "midline": false
+       },
+       "check": {
+        "type": "midline"
+       }
+      },
+      {
+       "text": "Now slide the probe along its length, towards the nerve, until the nerve sits on the dotted line.",
+       "check": {
+        "type": "all",
+        "checks": [
+         {
+          "type": "midline"
+         },
+         {
+          "type": "nerve_on_line",
+          "max_mm": 1.5
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "m_fix",
+     "title": "2.5 Fix it",
+     "intro": "Someone has left the machine badly set. Put it right yourself.",
+     "movements": [],
+     "controls": [
+      "depth",
+      "gain",
+      "frequency"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 30.0
+     },
+     "done_text": "Depth, frequency and gain all suit the target. On a real machine, pick the image type first, then adjust these.",
+     "steps": [
+      {
+       "text": "The nerve is about 2 cm deep. Change the depth, frequency and gain until the nerve and the needle tip are both clear.",
+       "set": {
+        "depth_step": 4,
+        "gain": 90,
+        "frequency": 2
+       },
+       "check": {
+        "type": "confirm_settings",
+        "checks": [
+         {
+          "type": "nerve_depth",
+          "min_centre": 0.5,
+          "max_bottom": 0.9,
+          "too_deep": "Start with depth: the nerve is small and high up on the screen.",
+          "too_shallow": "Depth: there is no room left below the nerve."
+         },
+         {
+          "type": "frequency",
+          "is": 0,
+          "hints": [
+           "",
+           "Frequency: this target is shallow enough for finer detail.",
+           "Frequency: the picture is coarse, and this target is shallow."
+          ]
+         },
+         {
+          "type": "gain",
+          "min": 40,
+          "max": 70,
+          "low": "Gain: too dark now. The tissue should show as grey.",
+          "high": "Gain: too bright. The vessels should look black."
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "title": "Understanding probe movements",
+   "intro": "One probe movement at a time. Watch the image and the 3D view together to see how the thin ultrasound beam cuts through the needle.",
+   "lessons": [
+    {
+     "id": "p1_slide",
+     "title": "3.1 Slide",
+     "intro": "The beam is only about 1 mm thick. A small slide takes the needle out of it.",
+     "movements": [
+      "slide"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 30.0
+     },
+     "steps": [
+      {
+       "text": "Slide the probe away from you until the needle disappears from the image.",
+       "check": {
+        "type": "tip_lost"
+       }
+      },
+      {
+       "text": "Now slide back towards you until the tip is bright again.",
+       "check": {
+        "type": "tip_in_view"
+       }
+      },
+      {
+       "text": "Slide towards you until the needle disappears on that side.",
+       "check": {
+        "type": "tip_lost"
+       }
+      },
+      {
+       "text": "Slide back until the tip is in view. Notice how little movement it took.",
+       "check": {
+        "type": "tip_in_view"
+       }
+      }
+     ]
+    },
+    {
+     "id": "p1_rock",
+     "title": "3.2 Fan / rock",
+     "intro": "Fanning (rocking) tilts the beam sideways. Near the skin the beam hardly moves, but deeper down it sweeps across, so the needle breaks up.",
+     "movements": [
+      "rock"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 30.0
+     },
+     "steps": [
+      {
+       "text": "Fan the probe: tilt the far edge down a little. Only part of the needle stays in the beam: the shallow part.",
+       "check": {
+        "type": "all",
+        "checks": [
+         {
+          "type": "shaft_partial"
+         },
+         {
+          "type": "pose",
+          "key": "rock",
+          "min": 2.0
+         }
+        ]
+       }
+      },
+      {
+       "text": "Keep rocking until the needle has gone.",
+       "check": {
+        "type": "tip_lost"
+       }
+      },
+      {
+       "text": "Rock back until the tip is in view again.",
+       "check": {
+        "type": "tip_in_view"
+       }
+      },
+      {
+       "text": "Try the other way: rock the near edge down until the needle has gone, then bring it back.",
+       "check": {
+        "type": "pose",
+        "key": "rock",
+        "max": -4.0
+       }
+      },
+      {
+       "text": "Fan back until the tip is in view again.",
+       "check": {
+        "type": "tip_in_view"
+       }
+      }
+     ]
+    },
+    {
+     "id": "p1_turn",
+     "title": "3.3 Rotate",
+     "intro": "The probe rotates about its own centre. The middle of the image stays put and anything off to the side swings out of the beam, so a tip away from the centre is lost quickly.",
+     "movements": [
+      "turn"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 18.0
+     },
+     "steps": [
+      {
+       "text": "The tip is on the left of the image, away from the centre. Rotate the probe until the tip disappears.",
+       "check": {
+        "type": "all",
+        "checks": [
+         {
+          "type": "tip_lost"
+         },
+         {
+          "type": "pose",
+          "key": "turn",
+          "abs_min": 3.0
+         }
+        ]
+       }
+      },
+      {
+       "text": "Only a few degrees lost the tip, because it is off-centre. Rotate back until the tip and the whole shaft are in view.",
+       "check": {
+        "type": "all",
+        "checks": [
+         {
+          "type": "tip_in_view"
+         },
+         {
+          "type": "shaft",
+          "min": 0.6
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "p1_heel",
+     "title": "3.4 Heel-toe",
+     "intro": "Heel-toe hardly moves the needle on screen. It changes the angle the sound hits the needle, so the needle gets brighter or fainter.",
+     "movements": [
+      "heel"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 30.0,
+      "angle_deg": 40.0
+     },
+     "steps": [
+      {
+       "text": "Press the right end of the probe down (the needle comes from the left). The needle gets brighter and reverberation lines appear under it.",
+       "check": {
+        "type": "pose",
+        "key": "heel",
+        "min": 12.0
+       }
+      },
+      {
+       "text": "Now press the left end down. The needle gets fainter.",
+       "check": {
+        "type": "pose",
+        "key": "heel",
+        "max": -10.0
+       }
+      },
+      {
+       "text": "Level the probe again.",
+       "check": {
+        "type": "pose",
+        "key": "heel",
+        "abs_max": 3.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "p1_press",
+     "title": "3.5 Pressure",
+     "intro": "Next to the nerve is a pulsing artery with a small vein either side. Pressure squashes the veins flat but not the artery. Too little pressure and the probe loses contact.",
+     "movements": [
+      "press"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 30.0
+     },
+     "steps": [
+      {
+       "text": "Press Labels to name the structures. The artery is the round black circle that pulses.",
+       "check": {
+        "type": "labels"
+       }
+      },
+      {
+       "text": "Press harder until the veins collapse. The artery flattens a little but stays open and keeps pulsing, and the nerve hardly changes.",
+       "check": {
+        "type": "vein_collapsed",
+        "max": 0.25
+       }
+      },
+      {
+       "text": "Ease off until the veins fill again. Too much pressure can hide veins you need to avoid.",
+       "check": {
+        "type": "vein_open",
+        "min": 0.9
+       }
+      },
+      {
+       "text": "Ease off further until the ends of the image go dark: the probe is losing contact.",
+       "check": {
+        "type": "pose",
+        "key": "pressure",
+        "max": 0.06
+       }
+      },
+      {
+       "text": "Go back to a gentle pressure, with good contact and the veins open.",
+       "check": {
+        "type": "all",
+        "checks": [
+         {
+          "type": "pose",
+          "key": "pressure",
+          "min": 0.25
+         },
+         {
+          "type": "vein_open",
+          "min": 0.9
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": "Advancing the needle",
+   "intro": "Advance the needle to the nerve at the lower right of the image, keeping the tip in view. Only advance when you can see the tip.",
+   "lessons": [
+    {
+     "id": "p2_inplane",
+     "title": "4.1 Needle in plane",
+     "intro": "The needle is lined up with the beam. Advance it, and stop next to the nerve, not in it.",
+     "movements": [
+      "needle"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 8.0
+     },
+     "steps": [
+      {
+       "text": "Advance until the tip is next to the nerve (within 1.5 mm), with the tip in view.",
+       "check": {
+        "type": "reach_nerve"
+       }
+      }
+     ]
+    },
+    {
+     "id": "p2_drift",
+     "title": "4.2 Needle drifting out of plane",
+     "intro": "This needle is aimed slightly across the beam, so the tip drifts out of view as it goes deeper. When the tip goes, stop, find it with the probe, then advance again.",
+     "movements": [
+      "needle",
+      "slide",
+      "rock"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 8.0,
+      "yaw_deg": 3.0
+     },
+     "steps": [
+      {
+       "text": "Advance to the nerve. Each time the tip leaves the image, stop and slide or rock to find it before you advance again.",
+       "check": {
+        "type": "reach_nerve"
+       }
+      }
+     ]
+    },
+    {
+     "id": "p2_drift_no3d",
+     "title": "4.3 Same again, image only",
+     "intro": "As 4.2 but drifting the other way, and without the 3D view. Use the image alone.",
+     "movements": [
+      "needle",
+      "slide",
+      "rock"
+     ],
+     "show_3d": false,
+     "needle": {
+      "length_mm": 8.0,
+      "yaw_deg": -3.5
+     },
+     "steps": [
+      {
+       "text": "Advance to the nerve, keeping the tip in view.",
+       "check": {
+        "type": "reach_nerve"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "title": "Keep the needle in view",
+   "intro": "The needle now moves by itself, and your job is the probe. Stop it as often as you like: stopping costs nothing, and nothing is timed.",
+   "lessons": [
+    {
+     "id": "p5_follow",
+     "title": "5.1 Follow the tip",
+     "intro": "This needle is aimed slightly across the beam, so its tip keeps drifting out of the image. A slide of about 1 mm is enough to lose it or find it.",
+     "movements": [
+      "slide"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 8.0,
+      "yaw_deg": 5.0
+     },
+     "follow": {
+      "needle_mm_s": 1.5,
+      "slide_mm_s": 2.0,
+      "angle_deg_s": 5.0,
+      "stop_short_mm": 1.0,
+      "advice_mm": 2.0,
+      "hints": {
+       "lost_moving": "The tip has gone. Press Stop.",
+       "lost_stopped": "Slide the probe across, a little at a time, until the tip is back.",
+       "found": "The tip is back. Press Go."
+      }
+     },
+     "steps": [
+      {
+       "text": "Press Go. When the tip leaves the image, press Stop, slide to find it, then press Go again.",
+       "check": {
+        "type": "follow"
+       }
+      }
+     ],
+     "done_text": "Never let the needle advance when you can't see its tip: stop the needle, then move the probe."
+    },
+    {
+     "id": "p5_line_up",
+     "title": "5.2 Line up with the needle",
+     "intro": "This needle crosses the beam at a bigger angle. Sliding finds the tip but loses the shaft, so the tip soon escapes again.",
+     "movements": [
+      "slide",
+      "turn"
+     ],
+     "show_3d": true,
+     "needle": {
+      "length_mm": 8.0,
+      "yaw_deg": -8.0
+     },
+     "follow": {
+      "needle_mm_s": 1.5,
+      "slide_mm_s": 2.0,
+      "angle_deg_s": 5.0,
+      "stop_short_mm": 1.0,
+      "advice_mm": 2.0,
+      "hints": {
+       "lost_moving": "The tip has gone. Press Stop.",
+       "lost_stopped": "Slide the probe across until the tip is back.",
+       "found_across": "The tip is back, but the needle still crosses the beam. Rotate to line them up, sliding to keep the tip.",
+       "found": "Lined up: the beam lies along the needle. Press Go."
+      }
+     },
+     "steps": [
+      {
+       "text": "Press Go, and Stop when the tip leaves. Slide to find it, then rotate the probe to match the needle's line.",
+       "check": {
+        "type": "follow"
+       }
+      }
+     ],
+     "done_text": "When the tip and the whole shaft show together, the beam lies along the needle, and the tip stays in view as it advances."
+    },
+    {
+     "id": "p5_slip",
+     "title": "5.3 Your hand slips",
+     "intro": "The needle is lined up with the beam, but your probe hand will slip twice on the way. Moving the probe by accident is one of the commonest novice errors.",
+     "movements": [
+      "slide",
+      "turn",
+      "rock"
+     ],
+     "show_3d": false,
+     "needle": {
+      "length_mm": 8.0,
+      "yaw_deg": 0.0
+     },
+     "follow": {
+      "needle_mm_s": 2.0,
+      "slide_mm_s": 2.0,
+      "angle_deg_s": 5.0,
+      "stop_short_mm": 1.0,
+      "advice_mm": 2.0,
+      "slip_s": 1.0,
+      "slips": [
+       {
+        "at_mm": [
+         13.0,
+         15.0
+        ],
+        "slide_mm": 1.5
+       },
+       {
+        "at_mm": [
+         21.0,
+         23.0
+        ],
+        "fan_deg": 6.0
+       }
+      ]
+     },
+     "steps": [
+      {
+       "text": "Press Go and watch the tip. When it goes, press Stop, work out how the probe has moved, and put it right.",
+       "check": {
+        "type": "follow"
+       }
+      }
+     ],
+     "done_text": "After a slide, the whole needle fades at once. After a fan, the deep end goes first, because the beam swings furthest there."
+    },
+    {
+     "id": "p5_both",
+     "title": "5.4 Both hands",
+     "intro": "You now move the needle as well as the probe. The needle crosses the beam at a new angle each time, and the probe will slip once.",
+     "movements": [
+      "needle",
+      "slide",
+      "turn",
+      "rock"
+     ],
+     "show_3d": false,
+     "needle": {
+      "length_mm": 8.0,
+      "yaw_either_way_deg": [
+       4.0,
+       8.0
+      ]
+     },
+     "follow": {
+      "needle_mm_s": 2.0,
+      "slide_mm_s": 2.0,
+      "angle_deg_s": 5.0,
+      "stop_short_mm": 1.0,
+      "advice_mm": 2.0,
+      "slip_s": 1.0,
+      "hands_on": true,
+      "slips_used": 1,
+      "slips": [
+       {
+        "at_mm": [
+         13.0,
+         20.0
+        ],
+        "slide_mm": 1.5
+       },
+       {
+        "at_mm": [
+         22.0,
+         26.0
+        ],
+        "fan_deg": 6.0
+       }
+      ]
+     },
+     "steps": [
+      {
+       "text": "Hold the button to advance, but only while you can see the tip. Stop beside the nerve (within 1.5 mm), with the tip in view.",
+       "check": {
+        "type": "follow"
+       }
+      }
+     ],
+     "done_text": "Look for the tip, advance a little, and look again. If the tip goes, stop the needle before you move the probe."
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "title": "Find the tip",
+   "intro": "No 3D view and no tip indicator. The needle is somewhere near the beam. Find the tip with as little probe movement as you can, then press 'I can see the tip'. Be sure it is the tip and not a piece of shaft.",
+   "lessons": [
+    {
+     "id": "p3_offset",
+     "title": "6.1 Needle beside the beam",
+     "intro": "The needle is parallel to the beam but off to one side.",
+     "movements": [
+      "slide",
+      "turn",
+      "rock",
+      "heel",
+      "press"
+     ],
+     "show_3d": false,
+     "needle": {
+      "length_mm": 28.0,
+      "entry_y_mm": 2.5
+     },
+     "steps": [
+      {
+       "text": "Find the needle tip, then press 'I can see the tip'.",
+       "check": {
+        "type": "confirm_tip"
+       }
+      }
+     ]
+    },
+    {
+     "id": "p3_angled",
+     "title": "6.2 Needle crossing the beam",
+     "intro": "The needle crosses the beam at an angle, so you may see a bright dot that is shaft, not tip.",
+     "movements": [
+      "slide",
+      "turn",
+      "rock",
+      "heel",
+      "press"
+     ],
+     "show_3d": false,
+     "needle": {
+      "length_mm": 30.0,
+      "entry_y_mm": -1.5,
+      "yaw_deg": 7.0
+     },
+     "steps": [
+      {
+       "text": "Find the needle tip, then press 'I can see the tip'.",
+       "check": {
+        "type": "confirm_tip"
+       }
+      }
+     ]
+    },
+    {
+     "id": "p3_rotated",
+     "title": "6.3 Probe turned off the needle",
+     "intro": "The probe starts rotated away from the needle line.",
+     "movements": [
+      "slide",
+      "turn",
+      "rock",
+      "heel",
+      "press"
+     ],
+     "show_3d": false,
+     "needle": {
+      "length_mm": 26.0
+     },
+     "probe": {
+      "turn": 15.0,
+      "y": 1.5
+     },
+     "steps": [
+      {
+       "text": "Find the needle tip, then press 'I can see the tip'.",
+       "check": {
+        "type": "confirm_tip"
+       }
+      }
+     ]
+    },
+    {
+     "id": "p3_deep_steep",
+     "title": "6.4 Deep, steep needle",
+     "intro": "A steeper needle reflects less sound, so it is faint. Heel-toe may help you see it.",
+     "movements": [
+      "slide",
+      "turn",
+      "rock",
+      "heel",
+      "press"
+     ],
+     "show_3d": false,
+     "needle": {
+      "length_mm": 34.0,
+      "angle_deg": 45.0,
+      "entry_y_mm": 1.0,
+      "yaw_deg": 3.0
+     },
+     "steps": [
+      {
+       "text": "Find the needle tip, then press 'I can see the tip'.",
+       "check": {
+        "type": "confirm_tip"
+       }
+      }
+     ]
+    },
+    {
+     "id": "p3_random",
+     "title": "6.5 Random",
+     "intro": "A different needle position each time.",
+     "movements": [
+      "slide",
+      "turn",
+      "rock",
+      "heel",
+      "press"
+     ],
+     "show_3d": false,
+     "needle": {
+      "random": true
+     },
+     "steps": [
+      {
+       "text": "Find the needle tip, then press 'I can see the tip'.",
+       "check": {
+        "type": "confirm_tip"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "title": "Out of plane",
+   "intro": "The needle now crosses the beam instead of lying along it, so the image shows only the short piece that is in the beam. First learn to tell tip from shaft, then advance in small steps.",
+   "lessons": [
+    {
+     "id": "p7_mark",
+     "title": "7.1 See the mark",
+     "intro": "The needle points away from you and crosses the beam. Where it crosses, you see one short bright mark. The needle stays still: only the probe moves.",
+     "movements": [
+      "slide"
+     ],
+     "slide_mm_s": 2.0,
+     "show_3d": true,
+     "needle": {
+      "crossing": {
+       "angle_deg": 45.0,
+       "tip_depth_mm": 13.0
+      }
+     },
+     "probe": {
+      "from_tip_mm": {
+       "short": -5.0
+      }
+     },
+     "done_text": "That is the tip. The shaft makes a bright mark too, all the way along, so seeing a mark does not tell you that you are on the tip. Find where it vanishes, then come back.",
+     "steps": [
+      {
+       "text": "Slide the probe away from you, along the needle. Watch the mark move deeper, and keep going until it vanishes.",
+       "check": {
+        "type": "beyond_tip"
+       },
+       "off_needle": "That is the wrong way: the beam is now behind the needle. Slide away from you.",
+       "why": "The beam is now just past the tip, so there is no needle in it."
+      },
+      {
+       "text": "Now slide slowly back towards you until the mark just returns, and stop there.",
+       "check": {
+        "type": "tip_in_view"
+       }
+      }
+     ]
+    },
+    {
+     "id": "p7_tip_or_shaft",
+     "title": "7.2 Tip or shaft?",
+     "intro": "Three needles, one after another, each at a different angle and depth. The 3D view stays hidden until you have found the tip.",
+     "movements": [
+      "slide"
+     ],
+     "slide_mm_s": 2.0,
+     "show_3d": false,
+     "step_word": "Needle",
+     "needle": {
+      "crossing": {
+       "angle_deg": [
+        35.0,
+        55.0
+       ],
+       "tip_depth_mm": [
+        10.0,
+        17.0
+       ],
+       "entry_x_mm": [
+        -10.0,
+        -1.0
+       ]
+      }
+     },
+     "probe": {
+      "from_tip_mm": {
+       "short": [
+        -8.0,
+        -3.0
+       ],
+       "beyond": [
+        2.5,
+        4.5
+       ]
+      }
+     },
+     "reveal": {
+      "right": "Yes, that is the tip. The 3D view now shows where the beam meets it.",
+      "shaft": "Not the tip: this is shaft, and the tip is deeper. Slide away from you until the mark vanishes, then back until it just returns.",
+      "nothing": "There is no needle in the beam here. If you have gone past the tip, slide back towards you until a mark appears."
+     },
+     "done_text": "You found all three tips.",
+     "steps": [
+      {
+       "text": "Slide away from you until the mark vanishes, then back until it just returns. Then press 'I can see the tip'.",
+       "check": {
+        "type": "confirm_tip"
+       }
+      },
+      {
+       "text": "Slide away from you until the mark vanishes, then back until it just returns. Then press 'I can see the tip'.",
+       "check": {
+        "type": "confirm_tip"
+       }
+      },
+      {
+       "text": "Slide away from you until the mark vanishes, then back until it just returns. Then press 'I can see the tip'.",
+       "check": {
+        "type": "confirm_tip"
+       }
+      }
+     ]
+    },
+    {
+     "id": "p7_steps",
+     "title": "7.3 Small steps",
+     "intro": "The tip is in the beam now, and the needle is aimed at the edge of the nerve. Keep the beam just ahead, so that the mark that appears is always the tip.",
+     "movements": [
+      "needle",
+      "slide"
+     ],
+     "show_3d": true,
+     "needle": {
+      "crossing": {
+       "angle_deg": 45.0,
+       "entry_x_mm": 3.5
+      }
+     },
+     "follow": {
+      "hands_on": true,
+      "creep": true,
+      "needle_mm_s": 2.0,
+      "slide_mm_s": 2.0,
+      "angle_deg_s": 5.0,
+      "stop_short_mm": 1.0,
+      "advice_mm": 3.0,
+      "too_far_mm": 2.5
+     },
+     "steps": [
+      {
+       "text": "Slide the probe about 1 mm away from you, advance until the mark appears, and stop. Repeat until the tip is within 1.5 mm of the nerve.",
+       "check": {
+        "type": "follow"
+       }
+      }
+     ],
+     "done_text": "Probe first, then needle. If you advance while the mark is showing, the tip goes past the beam and you are left looking at shaft."
+    },
+    {
+     "id": "p7_image",
+     "title": "7.4 Image only",
+     "intro": "No 3D view, and a new needle angle each time. The tip is in the beam now. You can slide or fan the probe.",
+     "movements": [
+      "needle",
+      "slide",
+      "rock"
+     ],
+     "show_3d": false,
+     "needle": {
+      "crossing": {
+       "angle_deg": [
+        35.0,
+        55.0
+       ],
+       "entry_x_mm": [
+        3.1,
+        4.5
+       ]
+      }
+     },
+     "follow": {
+      "hands_on": true,
+      "creep": true,
+      "needle_mm_s": 2.0,
+      "slide_mm_s": 2.0,
+      "angle_deg_s": 5.0,
+      "stop_short_mm": 1.0,
+      "advice_mm": 3.0,
+      "too_far_mm": 2.5
+     },
+     "steps": [
+      {
+       "text": "Move the beam about 1 mm ahead, advance until the mark appears, and stop. Repeat until the tip is within 1.5 mm of the nerve.",
+       "check": {
+        "type": "follow"
+       }
+      }
+     ],
+     "done_text": "If you are ever unsure whether a mark is tip or shaft, stop the needle and slide away from you: only the tip vanishes at once."
+    }
+   ]
+  }
+ ]
+}

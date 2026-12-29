@@ -1,0 +1,25 @@
+Ultrasound Probe Trainer
+Copyright (c) 2026 Matthew Palethorpe
+
+1. Code and content
+
+Except where stated in section 2, this work (the source code, teaching content
+and documentation) is licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0).
+Full licence text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+In summary, you may use, share and adapt it for education and other
+non-commercial purposes, provided that:
+  - you acknowledge the original author, Matthew Palethorpe, in any use or
+    future work based on it;
+  - you indicate if changes were made;
+  - you do not use it for commercial purposes.
+
+2. Third-party material (kept under its own licence)
+
+  - Web build contains the Godot Engine, Copyright (c) 2014-present
+    Godot Engine contributors, Copyright (c) 2007-2014 Juan Linietsky,
+    Ariel Manzur. MIT licence: https://godotengine.org/license
+  - Open Sans font (Godot default font), SIL Open Font License 1.1.
+
+This trainer is for education only. See the disclaimer in README.md.

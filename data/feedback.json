@@ -1,0 +1,39 @@
+{
+ "_note": "Anonymous questions and log. Wording can be edited here. Keep each id the same once answers are being collected, or the spreadsheet columns change. To drop a question, set its text to an empty string or delete the item from its list.",
+ "meta": {
+  "notice": "Anonymous and voluntary. This device gets a random code. We store the code, your answers, which parts you use and how you get on, to improve the trainer. We never ask for your name or login. Please do not type names, patient details or anything else that could identify someone.",
+  "share_text": "Share an anonymous log of what I use",
+  "submit_path": "/api/submit",
+  "max_free_text": 600
+ },
+ "pre": {
+  "title": "Before you start",
+  "intro": "Two quick questions, under a minute.",
+  "level_question": "Are you a novice, intermediate or experienced at ultrasound-guided regional anaesthesia (UGRA)?",
+  "level_options": [
+   {"id": "novice", "text": "Novice: less than 6 months' experience"},
+   {"id": "intermediate", "text": "Intermediate: 6 months or more, mostly supervised"},
+   {"id": "experienced", "text": "Experienced: regular unsupervised UGRA"}
+  ],
+  "confidence_question": "How confident are you with probe movement? (1 = not at all, 10 = completely)"
+ },
+ "post": {
+  "title": "Your feedback",
+  "intro": "Answer as many or as few as you like. You can send feedback more than once.",
+  "confidence_question": "After using the trainer, how confident are you with probe movement? (1 = not at all, 10 = completely)",
+  "scale": ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"],
+  "items": [
+   {"id": "movements", "text": "It helped me understand what each probe movement does to the image."},
+   {"id": "find_tip", "text": "It helped me learn how to find the needle tip again."},
+   {"id": "realism", "text": "The ultrasound image looked realistic enough to learn from."},
+   {"id": "clear", "text": "It was clear what I had to do."},
+   {"id": "ease_of_use", "text": "The controls were easy to use."},
+   {"id": "recommend", "text": "I would recommend it to someone new to UGRA."}
+  ],
+  "free_text": [
+   {"id": "helped", "text": "What helped you most?"},
+   {"id": "confusing", "text": "What was confusing or unrealistic?"},
+   {"id": "missing", "text": "What is missing?"}
+  ]
+ }
+}

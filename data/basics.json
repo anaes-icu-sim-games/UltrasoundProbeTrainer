@@ -1,0 +1,47 @@
+{
+ "_note": "Text for the first section, Understanding the ultrasound image (scripts/basics.gd). Each idea has one task made of steps; the step ids are tied to the code, the wording is free to change.",
+ "ideas": [
+  {
+   "id": "basics_slice",
+   "title": "The beam is a thin slice",
+   "steps": {
+    "lose": "The probe sees one slice of tissue, about 1 mm thick. The whole needle is in it now. Slide the probe across until the needle disappears.",
+    "find": "Gone from the screen, but look at the 3D view: the needle has not moved. Slide back until you can see it again.",
+    "pick": "Seen from above: the pale bar is the slice, and orange is the needle. Which position made this image?"
+   },
+   "keys": "Hold an arrow, or press W and S.",
+   "takeaway": "Not on the screen does not mean not in the patient."
+  },
+  {
+   "id": "basics_tissue",
+   "title": "Bright, grey and black",
+   "steps": {
+    "labels": "This is what you will be looking at. Turn on the labels to see what is what.",
+    "press": "Veins squash, arteries pulse. Press the probe down until both veins close, and watch the artery stay open.",
+    "tap": "Labels off. Tap the %s on the ultrasound image."
+   },
+   "keys": "Hold an arrow, or press R and F.",
+   "takeaway": "The needle is a bright line, and its tip is the end that matters. Muscle is grey. Vessels are black. A nerve in the limb looks like a honeycomb, but nerves near the spine are dark and can pass for vessels."
+  },
+  {
+   "id": "basics_angle",
+   "title": "A steep needle looks fainter",
+   "steps": {
+    "steepen": "The whole needle is in the beam. Try steeper approaches, up to %d°, and watch how bright it looks. Each press takes the needle out and puts it back in at a new angle.",
+    "heel": "Still fully in the beam, but fainter: less sound bounces back to the probe. Press the right end of the probe down (heel-toe) to bring some brightness back."
+   },
+   "keys": "Hold an arrow, or press the Left and Right keys.",
+   "takeaway": "A faint needle may be too steep, not out of the beam. Flatten the approach or use heel-toe before you slide away."
+  },
+  {
+   "id": "basics_marker",
+   "title": "The probe marker matches the screen",
+   "steps": {
+    "same": "The blue marker on the probe matches the blue dot beside the image. The needle is about to go in. Which side of the screen will it come from?",
+    "turned": "Now the probe has been turned round. The needle has not moved. Which side of the screen will it come from this time?"
+   },
+   "keys": "",
+   "takeaway": "Check which side is which before the needle goes in."
+  }
+ ]
+}

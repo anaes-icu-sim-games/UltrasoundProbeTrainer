@@ -1,0 +1,37 @@
+{
+ "_note": "The final game (menu section 8). Every number here is an estimate to be tuned by playing. mm and degrees. In each needle type, [from, to] is a random range; offset, yaw and probe_turn also go either way at random.",
+ "finish": {
+  "_note": "A needle counts as found when the tip is in the beam, at least shaft_in_beam of the shaft lying under the probe is in the beam, and at least needle_under_probe of the inserted needle lies under the probe. Without the last rule a player could slide along until only the needle's end was under the probe.",
+  "shaft_in_beam": 0.9,
+  "needle_under_probe": 0.5
+ },
+ "score": {
+  "_note": "Movement is mm of slide, with deg_per_mm degrees of any angle counting as 1 mm. Movement up to the shortest correction plus a spare earns full marks. The spare is spare_mm when a piece of shaft shows at the start, because one small slide then tells which way the tip is. When nothing shows, the first direction is a guess, so it is blind_spare_mm (a look one way and back). No points for speed.",
+  "found": 300,
+  "economy": 700,
+  "spare_mm": 2.0,
+  "blind_spare_mm": 10.0,
+  "deg_per_mm": 3.0,
+  "wrong_call": 100,
+  "streak_step": 0.1,
+  "streak_max": 0.4
+ },
+ "shaft_showing_mm": 2.0,
+ "clear_of_nerve_mm": 1.0,
+ "_needles_note": "Every needle starts with at least shaft_showing_mm of shaft in view, but not the tip, unless nothing_shows is true.",
+ "needles": [
+  {"id": "beside", "name": "Beside the beam", "nothing_shows": true, "offset_mm": [1.5, 4.0], "yaw_deg": [0.0, 0.0], "angle_deg": [26.0, 34.0], "length_mm": [24.0, 30.0], "probe_turn_deg": [0.0, 0.0]},
+  {"id": "crossing", "name": "Crossing the beam", "offset_mm": [0.5, 2.5], "yaw_deg": [8.0, 15.0], "angle_deg": [26.0, 34.0], "length_mm": [24.0, 32.0], "probe_turn_deg": [0.0, 0.0]},
+  {"id": "turned", "name": "Probe turned away", "offset_mm": [0.0, 2.0], "yaw_deg": [0.0, 3.0], "angle_deg": [26.0, 34.0], "length_mm": [24.0, 30.0], "probe_turn_deg": [13.0, 24.0]},
+  {"id": "steep", "name": "Deep and steep", "offset_mm": [0.5, 2.5], "yaw_deg": [4.0, 9.0], "angle_deg": [40.0, 48.0], "length_mm": [28.0, 36.0], "probe_turn_deg": [0.0, 0.0]},
+  {"id": "mix", "name": "A mix", "offset_mm": [0.5, 3.0], "yaw_deg": [6.0, 12.0], "angle_deg": [28.0, 40.0], "length_mm": [24.0, 34.0], "probe_turn_deg": [7.0, 14.0]}
+ ],
+ "board": {
+  "_note": "The top ten is kept on this device only, in file. Give it a new name when the scoring changes, so that old scores are not compared with new ones. Made-up names are first + second + a number from 1 to 99, and must fit name_length.",
+  "file": "user://tip_hunt_scores_2.json",
+  "size": 10,
+  "name_length": 16,
+  "first": ["Wobbly", "Sneaky", "Steady", "Sleepy", "Jolly", "Fuzzy", "Nimble", "Grainy", "Mighty", "Dizzy"],
+  "second": ["Probe", "Needle", "Bevel", "Nerve", "Gel", "Beam", "Echo", "Tip"]
+ }
+}

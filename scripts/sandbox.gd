@@ -76,6 +76,9 @@ var was_in_vessel := ""
 var labels_button: Button
 var plane_button: Button
 var was_in_nerve := false
+## Shown over the image while the needle is against the nerve.
+var nerve_warning: Control
+const AT_NERVE := "Stop and withdraw: the needle has reached the nerve."
 
 # Lessons where the needle advances by itself while the learner follows it with the probe.
 var follow: Dictionary = {}
@@ -146,7 +149,7 @@ func setup(cfg: Dictionary, a_lesson: Dictionary = {}, a_has_next := false) -> v
 
 func _apply_lesson_setup() -> void:
 	sim.reset_machine()
-	sim.place_targets(0.0)
+	sim.place_targets(float(lesson.get("nerve_deeper_mm", 0.0)))
 	var nd: Dictionary = lesson.get("needle", {})
 	if nd.has("crossing"):
 		_cross_lesson_needle(nd["crossing"])
@@ -305,6 +308,7 @@ func _build() -> void:
 	row.add_child(left)
 	left.add_child(img)
 	img.setup(sim)
+	_build_nerve_warning()
 	# Machine controls. Lessons on other subjects keep the starting settings and show none.
 	if lesson.is_empty() or not controls.is_empty():
 		machine = MachinePanel.new()
@@ -590,6 +594,9 @@ func _phone_text() -> void:
 	var phone := size.y > size.x and not done
 	prompt_row.visible = phone
 	card.visible = phone and card_open
+	# Long instructions reach up over the short prompt: leave it blank rather than cut in half.
+	var covered: bool = card.visible and card.get_global_rect().intersects(prompt_row.get_global_rect())
+	prompt_row.modulate.a = 0.0 if covered else 1.0
 	if not phone:
 		if done and size.y > size.x:
 			step_label.visible = true
@@ -781,7 +788,7 @@ func _settings_problem(c: Dictionary) -> String:
 func _summary() -> String:
 	var parts := ["Probe movement: slide %.0f mm, angles %.0f°, pressure %d%%." % [slide_used, angle_used, int(round(pressure_used * 100.0))]]
 	if "needle" in allowed:
-		parts.append("Advanced with the tip not in view: %.1f mm. Nerve entries: %d. Vessel entries: %d." % [blind_mm, nerve_entries, vessel_entries])
+		parts.append("Advanced with the tip not in view: %.1f mm. Times it reached the nerve: %d. Vessel entries: %d." % [blind_mm, nerve_entries, vessel_entries])
 	if wrong_calls > 0:
 		parts.append("'I can see the tip' pressed when it wasn't: %d." % wrong_calls)
 	return " ".join(parts)
@@ -834,7 +841,7 @@ func _check(c: Dictionary) -> bool:
 			return sim.vein_open() >= float(c.get("min", 0.85))
 		"reach_nerve":
 			var d: float = sim.tip_to_nerve()
-			return tiv and d >= 0.0 and d <= float(sim.cfg["nerve"]["near_mm"])
+			return tiv and not sim.at_nerve and d <= float(sim.cfg["nerve"]["near_mm"])
 		"follow":
 			return arrived
 		"all":
@@ -875,8 +882,10 @@ func _step_tick(dt: float) -> void:
 		feedback_label.add_theme_color_override("font_color", UI.WARN)
 		if sim.tip_in_vessel() != "":
 			feedback_label.text = "The tip is in the %s. Withdraw." % sim.tip_in_vessel()
-		elif sim.tip_to_nerve() < 0.0:
-			feedback_label.text = "The tip is in the nerve. Withdraw a little."
+		elif sim.at_nerve:
+			feedback_label.text = AT_NERVE
+		elif _past_nerve():
+			feedback_label.text = "The tip has gone past the nerve. Withdraw."
 		elif not sim.tip_in_view():
 			feedback_label.text = "Tip not in view: stop advancing and find it with the probe."
 		else:
@@ -962,9 +971,9 @@ func _show_follow() -> void:
 		if track.longest > limit:
 			track_label.text += " Aim for no stretch over %.0f mm." % limit
 		if track.last != NeedleTrack.TIP and not hands_on:
-			track_label.text += " The needle ended beside the nerve with its tip out of view."
+			track_label.text += " The needle ended just above the nerve with its tip out of view."
 		if hands_on:
-			track_label.text += " Nerve entries: %d. Vessel entries: %d." % [nerve_entries, vessel_entries]
+			track_label.text += " Times it reached the nerve: %d. Vessel entries: %d." % [nerve_entries, vessel_entries]
 
 func _colour_button(b: Button, bg: Color) -> void:
 	for st in ["normal", "hover", "pressed"]:
@@ -989,7 +998,7 @@ func _hands_tick(dt: float, moved: bool) -> void:
 	if arrived:
 		return
 	var d: float = sim.tip_to_nerve()
-	var beside: bool = d >= 0.0 and d <= float(sim.cfg["nerve"]["near_mm"]) and sim.tip_in_view()
+	var beside: bool = not sim.at_nerve and d <= _near_mm() and sim.tip_in_view()
 	still_t = still_t + dt if beside and not moved else 0.0
 	var pose := Vector3(sim.pos.x, sim.pos.y, sim.rock)
 	idle_t = 0.0 if moved or not pose.is_equal_approx(idle_pose) else idle_t + dt
@@ -1055,7 +1064,9 @@ func _follow_hint() -> String:
 	if hands_on:
 		if sim.tip_in_vessel() != "":
 			return "The tip is in the %s. Go back a little." % sim.tip_in_vessel()
-		return "The tip is in the nerve. Go back a little." if sim.tip_to_nerve() < 0.0 else ""
+		if sim.at_nerve:
+			return AT_NERVE
+		return "The tip has gone past the nerve. Go back." if _past_nerve() else ""
 	if not follow.has("hints"):
 		return ""
 	var h: Dictionary = follow["hints"]
@@ -1076,16 +1087,14 @@ func _creep_hint() -> void:
 	var d: float = sim.tip_to_nerve()
 	if sim.tip_in_vessel() != "":
 		_feedback("The tip is in the %s. Go back a little." % sim.tip_in_vessel())
-	elif d < 0.0:
-		_feedback("The tip is in the nerve. Go back a little.")
-	elif d > float(sim.cfg["nerve"]["near_mm"]) and sim.tip().z > sim.nerve_c.z and (show_3d or (sim.tip_in_view() and idle_t > 2.0)):
-		_feedback("The tip has gone deeper than the nerve. Go back.")
+	elif sim.at_nerve:
+		_feedback(AT_NERVE, UI.BAD)
 	elif not show_3d:
 		_feedback("Not finished yet. Is that mark the tip? Slide away from you to check." if idle_t > 2.0 and _shaft_by_nerve() else "")
 	elif sim.tip_in_view():
-		var near := float(sim.cfg["nerve"]["near_mm"])
+		var near := _near_mm()
 		if d <= near:
-			_feedback("The tip is beside the nerve. Stop here.", UI.GOOD)
+			_feedback("The tip is just above the nerve. Stop here.", UI.GOOD)
 		elif idle_t <= 0.0 and advancing:
 			_feedback("The mark is back: that is the tip. Stop.", UI.GOOD)
 		else:
@@ -1099,13 +1108,32 @@ func _creep_hint() -> void:
 		else:
 			_feedback("The beam is just ahead of the tip. Advance slowly until the mark appears.", UI.GOOD)
 
+## How close to the nerve (mm) is close enough to stop.
+func _near_mm() -> float:
+	return float(follow.get("near_mm", sim.cfg["nerve"]["near_mm"]))
+
+## True for an in-plane needle whose tip is beyond the nerve.
+func _past_nerve() -> bool:
+	return sim.tip_to_nerve() > float(sim.cfg["nerve"]["near_mm"]) and sim.tip().x > sim.nerve_c.x
+
+## The warning over the image. A real needle would not stop by itself, and the learner has to know that.
+func _build_nerve_warning() -> void:
+	nerve_warning = UI.panel(Color(0.55, 0.1, 0.1, 0.95))
+	nerve_warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	img.add_child(nerve_warning)
+	nerve_warning.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	nerve_warning.visible = false
+	var l := UI.label("STOP. The needle has reached the nerve: withdraw. A real needle would not stop by itself, and going in can damage the nerve.", 15)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nerve_warning.add_child(l)
+
 ## True when the mark beside the nerve is shaft, with the tip already deeper.
 func _shaft_by_nerve() -> bool:
 	if not sim.tip_past_beam():
 		return false
 	var p: Vector3 = sim.point_at(sim.length - sim.to_image(sim.tip()).z / sim.dir.dot(sim.n))
 	var d := Vector2(p.x - sim.nerve_c.x, p.z - sim.nerve_c.z).length() - sim.nerve_r
-	return d <= float(sim.cfg["nerve"]["near_mm"])
+	return d <= _near_mm()
 
 ## Angle (deg) between the needle and the plane of the beam: 0 when the probe is lined up with it.
 func _across_deg() -> float:
@@ -1468,11 +1496,13 @@ func _process(dt: float) -> void:
 			blind_mm += dl
 	else:
 		img.push = maxf(0.0, img.push - dt * 2.5)
-	var in_nerve: bool = sim.tip_to_nerve() < 0.0
-	# Drawing back through a nerve or vessel along the same track is not a new entry.
-	if in_nerve and not was_in_nerve and dl >= 0.0:
+	# The needle is stopped at the edge of the nerve, but pushing it there is still an error.
+	var in_nerve: bool = sim.at_nerve
+	if in_nerve and not was_in_nerve:
 		nerve_entries += 1
 	was_in_nerve = in_nerve
+	nerve_warning.visible = in_nerve
+	# Drawing back through a vessel along the same track is not a new entry.
 	var in_vessel: String = sim.tip_in_vessel()
 	if in_vessel != "" and in_vessel != was_in_vessel and dl >= 0.0:
 		vessel_entries += 1
@@ -1521,7 +1551,7 @@ func _sync() -> void:
 	var shaft_txt := "Shaft in view: %d%%" % int(round(shaft * 100.0)) if sim.yaw_mid == 0.0 else "Needle crossing the beam"
 	var vis := "good" if inc < 35.0 else ("fair" if inc < 50.0 else "poor")
 	var dn: float = sim.tip_to_nerve()
-	var nerve_txt := "Tip inside the nerve" if dn < 0.0 else ("Tip next to the nerve (%.1f mm)" % dn if dn < float(sim.cfg["nerve"]["near_mm"]) else "Tip to nerve: %.1f mm" % dn)
+	var nerve_txt := "Needle at the nerve: withdraw" if sim.at_nerve else ("Tip next to the nerve (%.1f mm)" % dn if dn < float(sim.cfg["nerve"]["near_mm"]) else "Tip to nerve: %.1f mm" % dn)
 	var txt := "%s   Needle %.0f° to the probe face (echo %s)\n%s   Inserted: %.0f mm" % [
 		shaft_txt, inc, vis, nerve_txt, sim.length]
 	if lesson.is_empty():
@@ -1537,7 +1567,7 @@ func _sync() -> void:
 	if vessel_entries > 0:
 		warn.append("Entered a vessel %d time%s" % [vessel_entries, "" if vessel_entries == 1 else "s"])
 	if nerve_entries > 0:
-		warn.append("Entered the nerve %d time%s" % [nerve_entries, "" if nerve_entries == 1 else "s"])
+		warn.append("Reached the nerve %d time%s" % [nerve_entries, "" if nerve_entries == 1 else "s"])
 	safety_label.text = "Safety: " + ("none so far" if warn.is_empty() else ", ".join(warn))
 	safety_label.add_theme_color_override("font_color", UI.MUTED if warn.is_empty() else UI.WARN)
 	safety_label.visible = ("needle" in allowed or not follow.is_empty()) and not (size.y > size.x and warn.is_empty())

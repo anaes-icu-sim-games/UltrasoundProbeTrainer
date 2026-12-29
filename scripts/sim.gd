@@ -29,6 +29,9 @@ var w_ac := Vector3(0, 0, 1)
 var entry := Vector3(-25, 0, 0)
 var dir := Vector3(1, 0, 0)
 var length := 14.0
+## True once the needle has been pushed against the nerve, until it is drawn back or turned away. The
+## needle never goes in: it stops at the edge.
+var at_nerve := false
 var needle_angle := 30.0
 var needle_yaw := 0.0
 ## The middle of the range the needle can be aimed in: 0 in plane, 90 for one that crosses the beam.
@@ -174,6 +177,7 @@ func reset_needle() -> void:
 	yaw_mid = 0.0
 	needle_yaw = float(nd["yaw_deg"])
 	length = float(nd["start_length_mm"])
+	at_nerve = false
 	update_needle_dir()
 	_straight_path()
 
@@ -181,6 +185,7 @@ func reset_needle() -> void:
 func lose_needle(rng: RandomNumberGenerator) -> void:
 	var nd: Dictionary = cfg["needle"]
 	yaw_mid = 0.0
+	at_nerve = false
 	entry = _v3(nd["entry_mm"])
 	var off := float(nd["lost_entry_offset_mm"])
 	entry.y = rng.randf_range(-off, off)
@@ -189,9 +194,13 @@ func lose_needle(rng: RandomNumberGenerator) -> void:
 	if absf(needle_yaw) < yaw * 0.4:
 		needle_yaw = signf(needle_yaw + 0.001) * yaw * 0.4
 	var ar: Array = nd["lost_angle_range_deg"]
-	needle_angle = rng.randf_range(float(ar[0]), float(ar[1]))
+	# It can be advanced in the sandbox, so the whole line it is aimed along has to miss the nerve.
+	for i in range(200):
+		needle_angle = rng.randf_range(float(ar[0]), float(ar[1]))
+		update_needle_dir()
+		if nerve_gap(float(nd["max_length_mm"])) >= float(cfg["nerve"]["pass_by_mm"]):
+			break
 	length = rng.randf_range(18.0, 30.0)
-	update_needle_dir()
 	_straight_path()
 
 ## Puts the needle out of plane: it enters beside the middle of the probe, on the near side, and
@@ -203,6 +212,7 @@ func cross_needle() -> void:
 	needle_yaw = 90.0
 	needle_angle = float(nd["angle_deg"])
 	length = float(nd["start_length_mm"])
+	at_nerve = false
 	update_needle_dir()
 	_straight_path()
 
@@ -221,8 +231,37 @@ func _angles_from(d: Vector3) -> void:
 	needle_angle = rad_to_deg(asin(clampf(d.z, -1.0, 1.0)))
 	needle_yaw = rad_to_deg(atan2(d.y, d.x))
 
-## Sets the inserted length.
+## The closest (mm) the inserted needle, or a needle this long in this direction, comes to the nerve.
+func nerve_gap(l := -1.0) -> float:
+	var c := Vector2(nerve_c.x - entry.x, nerve_c.z - entry.z)
+	var d := Vector2(dir.x, dir.z)
+	var along := clampf(c.dot(d) / maxf(d.length_squared(), 0.0001), 0.0, length if l < 0.0 else l)
+	return (c - d * along).length() - nerve_r
+
+## How far the needle can go in this direction before it reaches the edge of the nerve (INF if it passes
+## by). The edge allows for the thickness of the needle and for the nerve widening under pressure, so
+## pressing the probe can never bring the nerve onto the needle.
+func free_length(d3: Vector3) -> float:
+	var nv: Dictionary = cfg["nerve"]
+	var wide := _squash(float(nv.get("squash_at_full_pressure", 1.0))).x
+	var r := Vector2(nerve_r * wide, nerve_r) + Vector2.ONE * float(nv["edge_crossing_mm"] if yaw_mid != 0.0 else nv["edge_mm"])
+	var o := Vector2(entry.x - nerve_c.x, entry.z - nerve_c.z) / r
+	var d := Vector2(d3.x, d3.z) / r
+	var a := d.length_squared()
+	var b := o.dot(d)
+	var disc := b * b - a * (o.length_squared() - 1.0)
+	if disc <= 0.0 or b >= 0.0:
+		return INF
+	return (-b - sqrt(disc)) / a
+
+## Sets the inserted length, stopping at the edge of the nerve.
 func set_length(l: float) -> void:
+	var most := free_length(dir)
+	if l >= most:
+		at_nerve = true
+		l = most
+	elif l < most - 0.5:
+		at_nerve = false
 	length = l
 	if length <= float(cfg["needle"]["free_redirect_mm"]):
 		_straight_path_keep_dir()
@@ -264,6 +303,15 @@ func steer(d_angle: float, d_yaw: float) -> float:
 			needle_yaw = old_yaw
 			dir = old_dir
 			return 0.0
+	# Turning must not sweep the needle into the nerve either.
+	if length > free_length(dir):
+		needle_angle = old_angle
+		needle_yaw = old_yaw
+		dir = old_dir
+		at_nerve = true
+		return 0.0
+	if length < free_length(dir) - 0.5:
+		at_nerve = false
 	seg_dir[0] = dir
 	if free:
 		track_dir = dir

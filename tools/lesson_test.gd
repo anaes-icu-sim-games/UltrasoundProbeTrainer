@@ -131,7 +131,7 @@ func _reach_nerve(c: Dictionary) -> bool:
 			if not _search(tip_only):
 				return false
 		s.sim.set_length(s.sim.length + 0.5)
-		if s.sim.tip_to_nerve() < 0.0:
+		if s.sim.at_nerve or s._past_nerve():
 			return false
 	return false
 
@@ -145,7 +145,7 @@ func _follow() -> bool:
 		if not s.sim.tip_in_view() and not _search({"type": "tip_in_view"}):
 			return false
 		if s.hands_on:
-			var go: bool = s.sim.tip_to_nerve() > 1.0
+			var go: bool = s.sim.tip_to_nerve() > s._near_mm() - 0.15
 			if go:
 				s.sim.set_length(s.sim.length + 0.2)
 			s._hands_tick(0.1, go)

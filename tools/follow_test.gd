@@ -175,21 +175,25 @@ func _both_lesson(cfg, l: Dictionary, phone: bool) -> void:
 	await _open(cfg, l)
 	s._set_control_mode("arrows" if phone else "keys")
 	await _shot("54_a_start")
-	# Holding on regardless runs into the nerve and does not finish the lesson.
+	# Holding on regardless passes over the nerve and does not finish the lesson.
 	_key(KEY_SPACE, true)
-	for i in range(320):
+	var nearest := INF
+	for i in range(700):
 		s._process(DT)
-		if s.sim.tip_to_nerve() < -1.0:
+		nearest = minf(nearest, s.sim.nerve_gap())
+		if s.sim.tip().x > s.sim.nerve_c.x + 6.0:
 			break
 	_key(KEY_SPACE, false)
-	_expect(s.nerve_entries == 1 and not s.done, "advancing regardless enters the nerve and does not finish")
-	_expect(s.feedback_label.text.contains("in the nerve"), "the learner is told the tip is in the nerve")
-	await _shot("54_c_in_nerve")
+	_expect(s.nerve_entries == 0 and nearest >= 0.9 and not s.done, "advancing regardless passes the nerve by %.1f mm and does not finish" % nearest)
+	_expect(s.feedback_label.text.contains("past the nerve"), "the learner is told the tip has gone past the nerve")
+	await _shot("54_c_past_nerve")
 	_key(KEY_B, true)
-	for i in range(40):
+	for i in range(400):
 		s._process(DT)
+		if s.sim.tip().x < s.sim.nerve_c.x - 6.0:
+			break
 	_key(KEY_B, false)
-	_expect(s.sim.tip_to_nerve() > 0.0 and s.feedback_label.text == "", "going back clears the nerve")
+	_expect(s.feedback_label.text == "", "going back clears the warning")
 	var seen_yaw := {}
 	for go in range(6):
 		await _open(cfg, l)
@@ -211,7 +215,7 @@ func _both_lesson(cfg, l: Dictionary, phone: bool) -> void:
 				fixing = false
 			_key(KEY_W, z > 0.15)
 			_key(KEY_S, z < -0.15)
-			_key(KEY_SPACE, not fixing and s.sim.tip_to_nerve() > 0.8)
+			_key(KEY_SPACE, not fixing and s.sim.tip_to_nerve() > 1.35)
 			if go == 0 and i == 150:
 				await _shot("54_b_middle")
 			s._process(DT)
@@ -219,7 +223,7 @@ func _both_lesson(cfg, l: Dictionary, phone: bool) -> void:
 			_key(k, false)
 		print("     %s" % s.track_label.text)
 		_expect(not s.track_label.text.contains("out of view"), "the result does not claim the tip was lost at the end")
-		_expect(s.done and s.nerve_entries == 0, "stopping beside the nerve finishes the lesson")
+		_expect(s.done and s.nerve_entries == 0, "stopping just above the nerve finishes the lesson")
 	_expect(seen_yaw.size() > 3, "the needle is different each time")
 	await _shot("54_e_result")
 

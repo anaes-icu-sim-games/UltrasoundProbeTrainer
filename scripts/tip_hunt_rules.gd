@@ -14,7 +14,7 @@ func _init(a_sim: Sim, a_rules: Dictionary) -> void:
 	sim = a_sim
 	rules = a_rules
 
-## Hides a needle of one type with its tip out of view and clear of the nerve and vessels, and puts
+## Hides a needle of one type with its tip out of view and all of it clear of the nerve, and puts
 ## the probe at its start. A piece of shaft shows, unless this type is the one where nothing does.
 func hide_needle(type: Dictionary, rng: RandomNumberGenerator) -> void:
 	for i in range(500):
@@ -31,7 +31,7 @@ func hide_needle(type: Dictionary, rng: RandomNumberGenerator) -> void:
 		var shows := shaft_showing() >= float(rules["shaft_showing_mm"])
 		if shows == bool(type.get("nothing_shows", false)):
 			continue
-		if not sim.tip_in_view() and sim.tip_in_vessel() == "" and sim.tip_to_nerve() >= float(rules["clear_of_nerve_mm"]):
+		if not sim.tip_in_view() and sim.tip_in_vessel() == "" and sim.nerve_gap() >= float(rules["clear_of_nerve_mm"]):
 			return
 	push_error("No good position found for needle type " + str(type["id"]))
 

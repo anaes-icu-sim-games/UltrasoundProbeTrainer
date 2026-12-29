@@ -34,6 +34,7 @@ Put the Worker's address in place of `ADDRESS` and your password in place of `TO
 `session_code` links one person's rows across the three files. `level` is on every row (novice: less than 6 months' experience; intermediate: 6 months or more, mostly supervised; experienced: regular unsupervised UGRA), so `activity.csv` alone can compare groups. Keep these links private: anyone with one can download the results. If one leaks, change `EXPORT_TOKEN`.
 
 ## Good to know
+- `nerve_entries` counts the times the needle was pushed up to the nerve. From version 0.14.0 it is stopped there and never goes in.
 - `completed` is false when someone left part way. Closing the browser tab in the middle of a lesson leaves no row for that lesson.
 - Records that cannot be sent wait on the person's device until their next visit.
 - One person on two devices gets two codes. Clearing browser data also gives a new code.

@@ -144,7 +144,7 @@ func _run() -> void:
 	await _open(ls["p7_steps"])
 	var n: int = await _creep(KEY_W, "73")
 	print("     %d cycles: %s" % [n, s.track_label.text])
-	_expect(s.done and s.sim.tip_in_view() and s.sim.tip_to_nerve() >= 0.0 and s.sim.tip_to_nerve() <= 1.5, "small steps finish the lesson beside the nerve")
+	_expect(s.done and s.sim.tip_in_view() and s.sim.tip_to_nerve() >= 1.6 and s.sim.tip_to_nerve() <= 4.0 and s.sim.tip().z < s.sim.nerve_c.z, "small steps finish the lesson just above the nerve (%.1f mm)" % s.sim.tip_to_nerve())
 	_expect(s.track.blind == 0.0 and s.track.longest < 3.0 and s.nerve_entries == 0, "with no errors, inside the 3 mm advice")
 	_expect(n >= 4 and n <= 12, "in a sensible number of steps (%d)" % n)
 	await _shot("73_e_result")
@@ -158,22 +158,19 @@ func _run() -> void:
 		s._process(DT)
 	_expect(s.feedback_label.text.contains("this mark is shaft"), "advancing with the probe still is pointed out")
 	await _shot("73_d_past")
-	for i in range(140):
+	for i in range(300):
 		s._process(DT)
-		if s.sim.tip_to_nerve() < -0.5:
-			break
 	_mouse(s.go_button, false)
-	_expect(s.nerve_entries == 1 and not s.done and s.feedback_label.text.contains("in the nerve"), "holding on enters the nerve and does not finish")
-	await _hold(KEY_SPACE, func(): return s.sim.tip().z > s.sim.nerve_c.z and s.sim.tip_to_nerve() > 1.6)
-	_expect(s.feedback_label.text.contains("deeper than the nerve"), "going deeper than the nerve is pointed out")
-	await _hold(KEY_B, func(): return s.sim.tip_to_nerve() < -0.5)
-	_expect(await _hold(KEY_B, func(): return s.sim.tip_to_nerve() > 0.3), "it can be withdrawn")
+	_expect(s.nerve_entries == 1 and not s.done and s.sim.nerve_gap() > 1.4 and s.nerve_warning.visible and s.feedback_label.text.contains("reached the nerve"), "holding on stops at the nerve, with a warning, and does not finish")
+	await _shot("73_g_at_nerve")
+	_expect(await _hold(KEY_B, func(): return s.sim.tip_to_nerve() > 2.5), "it can be withdrawn")
+	_expect(not s.nerve_warning.visible, "and the warning goes")
 	_rest(1.0)
 	_expect(not s.done, "but the lesson does not end while the tip is out of the beam")
 	_expect(await _hold(KEY_W, func(): return s.sim.tip_in_view()), "sliding away finds the tip")
 	_rest(1.0)
 	print("     ", s.track_label.text)
-	_expect(s.done and s.track_label.text.contains("passed the beam: ") and s.track.blind > 5.0 and s.track_label.text.contains("Aim for no stretch") and s.track_label.text.contains("Nerve entries: 1"), "the result shows all of it")
+	_expect(s.done and s.track_label.text.contains("passed the beam: ") and s.track.blind > 3.0 and s.track_label.text.contains("Aim for no stretch") and s.track_label.text.contains("reached the nerve: 1"), "the result shows all of it")
 	await _shot("73_f_result_bad")
 
 	print("--- 7.4")
@@ -197,13 +194,13 @@ func _run() -> void:
 	_expect(absf(_gap() - g0) > 0.4 and s.sim.rock != 0.0, "fanning moves the beam")
 	# Shaft beside the nerve is not a finish, and after a pause the learner is asked to check.
 	await _open(ls["p7_image"])
-	await _hold(KEY_W, func(): return s.sim.pos.y > (15.5 / tan(deg_to_rad(s.sim.needle_angle))) - 8.0)
+	await _hold(KEY_W, func(): return s.sim.pos.y > (17.0 / tan(deg_to_rad(s.sim.needle_angle))) - 8.0)
 	await _hold(KEY_SPACE, func(): return s.sim.tip_past_beam())
 	_rest(0.2)
 	_expect(s.sim.shaft_visible() > 0.0 and not s.done, "shaft beside the nerve does not finish the lesson")
 	var early: String = s.feedback_label.text
 	_rest(3.0)
-	_expect(not early.contains("Is that mark") and (s.feedback_label.text.contains("Is that mark the tip") or s.feedback_label.text.contains("in the nerve")), "after a pause it asks: is that the tip? (%s)" % s.feedback_label.text)
+	_expect(not early.contains("Is that mark") and (s.feedback_label.text.contains("Is that mark the tip") or s.feedback_label.text.contains("reached the nerve")), "after a pause it asks: is that the tip? (%s)" % s.feedback_label.text)
 	await _shot("74_d_shaft")
 	print("failures: ", fails)
 	quit(1 if fails > 0 else 0)

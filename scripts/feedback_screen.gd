@@ -60,6 +60,11 @@ func _build_pre() -> void:
 	share = CheckBox.new()
 	share.text = str(Session.config["meta"]["share_text"])
 	share.button_pressed = true
+	# The standard empty box is too dark to see on this background.
+	var box := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	box.fill_rect(Rect2i(1, 1, 14, 14), UI.TEXT)
+	box.fill_rect(Rect2i(3, 3, 10, 10), UI.BG)
+	share.add_theme_icon_override("unchecked", ImageTexture.create_from_image(box))
 	share.add_theme_font_size_override("font_size", 15)
 	share.custom_minimum_size.y = 44
 	share.mouse_filter = Control.MOUSE_FILTER_PASS

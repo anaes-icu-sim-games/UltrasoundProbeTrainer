@@ -216,6 +216,7 @@ func start_idea(i: int) -> void:
 	opened = true
 	idea = clampi(i, 0, 3)
 	idea_done = false
+	UI.log_open("basics", str(data["ideas"][idea]["id"]), str(data["ideas"][idea]["title"]))
 	advancing = false
 	found.clear()
 	sim.reset_probe()

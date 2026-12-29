@@ -84,6 +84,7 @@ func setup(cfg: Dictionary, hunt: Dictionary, board_file := "") -> void:
 # ---------------------------------------------------------------- the round
 
 func start_round() -> void:
+	UI.log_open("final_game", "tip_hunt", "Final game")
 	needles = rules.rules["needles"].duplicate()
 	for i in range(needles.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)

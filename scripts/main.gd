@@ -104,6 +104,8 @@ func _show(c: Control) -> void:
 		current.queue_free()
 	current = c
 	add_child(c)
+	if c.has_method("log_opening"):
+		c.log_opening()
 
 func show_menu() -> void:
 	var root := Control.new()

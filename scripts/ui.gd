@@ -19,10 +19,20 @@ static func on_phone() -> bool:
 static func session() -> Node:
 	return (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Session")
 
+## Links the "opened" row of the log to the "ended" row of the same go.
+static var visit := ""
+
+## Logged at once, so that a lesson given up by closing the browser tab still leaves a row.
+static func log_open(type: String, id: String, title: String) -> void:
+	visit = Crypto.new().generate_random_bytes(4).hex_encode()
+	var s := session()
+	if s != null:
+		s.log_use({"event": "opened", "visit": visit, "type": type, "id": id, "title": title})
+
 static func log_use(payload: Dictionary) -> void:
 	var s := session()
 	if s != null:
-		s.log_use(payload)
+		s.log_use({"event": "ended", "visit": visit}.merged(payload))
 
 static func label(text: String, size: int = 18, color: Color = TEXT, wrap: bool = true) -> Label:
 	var l := Label.new()

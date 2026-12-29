@@ -16,6 +16,7 @@ If a menu name has changed, look for the nearest match.
 ## 3. Settings of the Worker
 1. **Bindings > Add > D1 database:** variable name `DB`, database `ultrasound-feedback`.
 2. **Variables and Secrets > Add, type Text:** `ALLOWED_ORIGIN` = `https://anaes-icu-sim-games.github.io` (no slash at the end).
+   The name must be exactly `ALLOWED_ORIGIN`, and the value must match the site exactly. If either is wrong, `/health` still says ok but every record is refused and all three CSV files stay empty.
 3. **Variables and Secrets > Add, type Secret:** `EXPORT_TOKEN` = a new long random password, 20 or more letters and numbers only. Keep it safe, and never put it in this repository.
 4. **Observability:** turn Workers Logs off.
 5. Deploy again if it asks.
@@ -23,6 +24,8 @@ If a menu name has changed, look for the nearest match.
 ## 4. Check
 - Open the Worker's address with `/health` on the end. It should show `{"ok":true}`.
 - The address must match the one in `docs/feedback_config.json`. If it does not, edit that file. Nothing needs to be exported again.
+
+- Open the published game, answer or skip the questions at the start, then download `pre.csv` (below). It should have a row. If it is empty, check `ALLOWED_ORIGIN` first. Records refused meanwhile wait on the device and are sent when the game is next opened there.
 
 ## 5. Download the results
 Put the Worker's address in place of `ADDRESS` and your password in place of `TOKEN`:
@@ -35,7 +38,9 @@ Put the Worker's address in place of `ADDRESS` and your password in place of `TO
 
 ## Good to know
 - `nerve_entries` counts the times the needle was pushed up to the nerve. From version 0.14.0 it is stopped there and never goes in.
-- `completed` is false when someone left part way. Closing the browser tab in the middle of a lesson leaves no row for that lesson.
+- `activity.csv` has two kinds of row, shown in the `event` column. `opened` is written when a lesson or game starts, and `ended` when it is finished or left. **Count one kind or the other, never both.**
+- In `ended` rows, `completed` is false when someone left part way through the menu. An `opened` row with no `ended` row for the same `visit` means the tab was closed part way.
+- Rows from before version 0.14.1 have no `event`. They are all `ended` rows.
 - Records that cannot be sent wait on the person's device until their next visit.
 - One person on two devices gets two codes. Clearing browser data also gives a new code.
 - The Worker does not read or store IP addresses. Cloudflare and GitHub see them while passing requests on, as any host does.

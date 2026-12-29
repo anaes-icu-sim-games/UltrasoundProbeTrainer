@@ -1226,6 +1226,9 @@ func _set_revealed(on: bool) -> void:
 	info_label.visible = on
 
 func _restart() -> void:
+	# Starting again after finishing is a new go. Before that it is still the same one.
+	if done:
+		log_opening()
 	step_i = 0
 	if _many_needles():
 		_set_revealed(false)
@@ -1245,6 +1248,9 @@ func _restart() -> void:
 	feedback_label.text = ""
 	next_button.visible = false
 	_show_step()
+
+func log_opening() -> void:
+	UI.log_open("sandbox" if lesson.is_empty() else "lesson", str(lesson.get("id", "sandbox")), str(lesson.get("title", "Free sandbox")))
 
 ## Adds this attempt to the anonymous log.
 func _log_use(completed: bool) -> void:

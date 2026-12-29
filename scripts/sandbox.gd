@@ -97,6 +97,18 @@ var slip: Dictionary = {}
 var running := false
 var arrived := false
 var go_button: Button
+var go_pressed_at := -1000
+var go_held := false
+
+# On a phone the instructions are a card over the probe, put away once read. A short prompt stays.
+var card: PanelContainer
+var card_open := true
+var card_intro: Label
+var card_step: Label
+var card_restart: Button
+var prompt_row: Control
+var prompt_label: Label
+var menu_button: Button
 var track
 var track_box: Control
 var track_label: Label
@@ -230,7 +242,7 @@ func _apply_control_mode() -> void:
 	moves_row.visible = arrows_on and _probe_moves().size() > 1
 	help_label.visible = not arrows_on
 	controls_button.text = "Controls: tap arrows" if arrows_on else "Controls: keyboard"
-	arrows.radius = 26.0 if (DisplayServer.is_touchscreen_available() or size.y > size.x) else 19.0
+	arrows.size_for(size.y > size.x)
 
 ## Swaps between a needle along the beam and one that crosses it, each at its starting position.
 func _toggle_plane() -> void:
@@ -316,7 +328,8 @@ func _build() -> void:
 		else:
 			# Acts on the press, not the release: a late Stop is a longer blind stretch.
 			go_button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
-			go_button.pressed.connect(_toggle_running)
+			go_button.pressed.connect(_press_go)
+			go_button.button_up.connect(func(): go_held = false)
 
 	right = UI.vbox(8)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -345,6 +358,7 @@ func _build() -> void:
 	menu_b.focus_mode = Control.FOCUS_NONE
 	menu_b.pressed.connect(func(): back_requested.emit())
 	bar.add_child(menu_b)
+	menu_button = menu_b
 
 	# Lesson panel: the current step, feedback and buttons.
 	if not lesson.is_empty():
@@ -352,6 +366,20 @@ func _build() -> void:
 		right.add_child(lp)
 		var lv := UI.vbox(6)
 		lp.add_child(lv)
+		prompt_row = UI.hbox(8)
+		lv.add_child(prompt_row)
+		prompt_label = UI.label("", 16, UI.TEXT)
+		prompt_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		prompt_row.add_child(prompt_label)
+		var more := UI.button("More", 15)
+		more.custom_minimum_size = Vector2(64, 48)
+		more.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		more.focus_mode = Control.FOCUS_NONE
+		more.pressed.connect(func():
+			card_open = true
+			_phone_text())
+		prompt_row.add_child(more)
 		if str(lesson.get("intro", "")) != "":
 			intro_label = UI.label(str(lesson["intro"]), 14, UI.MUTED)
 			lv.add_child(intro_label)
@@ -499,6 +527,8 @@ func _build() -> void:
 	keys += "   Esc menu"
 	help_label = UI.label(keys, 13, UI.MUTED)
 	root.add_child(help_label)
+	if not lesson.is_empty():
+		_build_card()
 	resized.connect(_relayout)
 	_relayout()
 
@@ -511,6 +541,75 @@ func _note(text: String) -> Control:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
+## The full instructions, over the lower part of a phone's screen. Nothing underneath moves when they go.
+func _build_card() -> void:
+	card = UI.panel(Color(0.12, 0.2, 0.28))
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(card)
+	card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	card.offset_left = 10
+	card.offset_right = -10
+	card.offset_bottom = -10
+	card.offset_top = -10
+	var v := UI.vbox(12)
+	card.add_child(v)
+	card_intro = UI.label(str(lesson.get("intro", "")), 16, UI.MUTED)
+	card_intro.visible = card_intro.text != ""
+	v.add_child(card_intro)
+	card_step = UI.label("", 18, UI.TEXT)
+	v.add_child(card_step)
+	var h := UI.hbox(12)
+	v.add_child(h)
+	var hide_b := UI.button("Hide instructions", 18)
+	hide_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.13, 0.42, 0.62)
+	sb.set_corner_radius_all(8)
+	for st in ["normal", "hover", "pressed"]:
+		hide_b.add_theme_stylebox_override(st, sb)
+	hide_b.pressed.connect(func():
+		card_open = false
+		_phone_text())
+	card_restart = UI.button("Restart", 16)
+	card_restart.custom_minimum_size.x = 96
+	card_restart.pressed.connect(func():
+		card_open = false
+		_restart()
+		_phone_text())
+	for b in [hide_b, card_restart]:
+		b.custom_minimum_size.y = 54
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.focus_mode = Control.FOCUS_NONE
+		h.add_child(b)
+
+## Shows the short prompt on a phone, and everything on a computer. Runs last, so it has the final say.
+func _phone_text() -> void:
+	if prompt_row == null:
+		return
+	var phone := size.y > size.x and not done
+	prompt_row.visible = phone
+	card.visible = phone and card_open
+	if not phone:
+		if done and size.y > size.x:
+			step_label.visible = true
+			restart_button.visible = true
+		return
+	var steps := _steps()
+	var st: Dictionary = steps[step_i]
+	card_step.text = step_label.text
+	var hint := feedback_label.text
+	# While following a needle, the live hint is the prompt.
+	var live := hint != "" and not follow.is_empty()
+	prompt_label.text = hint if live else ("%s %d of %d: " % [lesson.get("step_word", "Step"), step_i + 1, steps.size()] if steps.size() > 1 else "") + str(st.get("short", st["text"]))
+	prompt_label.add_theme_color_override("font_color", feedback_label.get_theme_color("font_color") if live else UI.TEXT)
+	feedback_label.visible = hint != "" and not live
+	feedback_label.custom_minimum_size.y = 0
+	if intro_label != null:
+		intro_label.visible = false
+	step_label.visible = false
+	restart_button.visible = false
+
 ## Portrait screens (phones) stack the image above the 3D view and panel.
 func _relayout() -> void:
 	if row == null:
@@ -518,6 +617,25 @@ func _relayout() -> void:
 	var portrait := size.y > size.x
 	row.vertical = portrait
 	right.custom_minimum_size = Vector2(0, 0) if portrait else Vector2(470, 0)
+	if prompt_row != null:
+		step_label.visible = true
+		feedback_label.visible = true
+		restart_button.visible = true
+		for b in [confirm_button, restart_button, next_button]:
+			b.custom_minimum_size = Vector2(100, 54) if portrait else Vector2(0, 44)
+			b.alignment = HORIZONTAL_ALIGNMENT_CENTER if portrait else HORIZONTAL_ALIGNMENT_LEFT
+		confirm_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if portrait else Control.SIZE_FILL
+	if machine != null and not lesson.is_empty():
+		machine.size_for(portrait)
+	for b in [labels_button, menu_button]:
+		b.custom_minimum_size = Vector2(64 if portrait else 0, 46 if portrait else 36)
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER if portrait else HORIZONTAL_ALIGNMENT_LEFT
+	for b in move_buttons.values():
+		b.custom_minimum_size.y = 50 if portrait else 34
+		b.add_theme_font_size_override("font_size", 16 if portrait else 14)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL if portrait else Control.SIZE_FILL
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER if portrait else HORIZONTAL_ALIGNMENT_LEFT
+	moves_row.get_child(0).visible = not portrait
 	left.size_flags_stretch_ratio = 0.9 if portrait else 1.5
 	# On a phone the image matters most: keep it big and drop the probe numbers.
 	img.custom_minimum_size = Vector2(0, 330) if portrait else Vector2(0, 0)
@@ -565,7 +683,7 @@ func _relayout() -> void:
 	if _plain():
 		_show_plain()
 	if arrows != null:
-		arrows.radius = 26.0 if (DisplayServer.is_touchscreen_available() or portrait) else 19.0
+		arrows.size_for(portrait)
 	if view3d != null and portrait:
 		view3d.dist = 115.0
 		view3d._update_camera()
@@ -598,6 +716,8 @@ func _keep_on_screen() -> void:
 	var h: float = img.custom_minimum_size.y
 	if h > 210.0:
 		img.custom_minimum_size.y = maxf(210.0, h - over)
+	elif done and track != null:
+		track.custom_minimum_size.y = maxf(90.0, track.custom_minimum_size.y - over)
 	elif stage.custom_minimum_size.y > 140.0:
 		stage.custom_minimum_size.y = maxf(140.0, stage.custom_minimum_size.y - over)
 
@@ -775,7 +895,9 @@ func _big_button(parent: Control) -> Button:
 
 ## Moves the needle for as long as the mouse or a finger holds the button.
 func _hold_button(b: Button, way: float) -> void:
-	b.button_down.connect(func(): needle_holds[b] = way)
+	b.button_down.connect(func():
+		needle_holds[b] = way
+		card_open = false)
 	b.button_up.connect(func(): needle_holds.erase(b))
 
 func _held_needle() -> float:
@@ -784,10 +906,21 @@ func _held_needle() -> float:
 		v += h
 	return v
 
+## A touch reaches a button that acts on the press twice, once as a finger and once as a mouse, so one
+## tap would start the needle and stop it again. The second of the pair is ignored.
+func _press_go() -> void:
+	var now := Time.get_ticks_msec()
+	if go_held and now - go_pressed_at < 120:
+		return
+	go_held = true
+	go_pressed_at = now
+	_toggle_running()
+
 func _toggle_running() -> void:
 	if hands_on or done or arrived:
 		return
 	running = not running
+	card_open = false
 	_show_follow()
 
 func _show_follow() -> void:
@@ -1362,6 +1495,7 @@ func _apply_gyro(dt: float) -> void:
 	sim.turn += float(gc["turn_sign"]) * rad_to_deg(pick.call(str(gc["turn_axis"]))) * dt * _ok("turn")
 
 func _sync() -> void:
+	_phone_text()
 	_keep_on_screen()
 	img.refresh()
 	view3d.refresh()

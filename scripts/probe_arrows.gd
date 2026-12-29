@@ -29,6 +29,13 @@ func show_group(group: String) -> void:
 	touches.clear()
 
 var radius := 19.0
+## Space between arrows that would otherwise touch.
+var spacing := 4.0
+
+## Thumb-sized on a phone, smaller for a mouse.
+func size_for(portrait: bool) -> void:
+	radius = 37.0 if portrait else (28.0 if DisplayServer.is_touchscreen_available() else 19.0)
+	spacing = 14.0 if portrait else 4.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -115,7 +122,7 @@ func _rebuild() -> void:
 
 ## On a small screen the arrows can land on top of each other, and a thumb would press the wrong one.
 func _spread() -> void:
-	var gap := radius * 2.0 + 4.0
+	var gap := radius * 2.0 + spacing
 	for turn in range(6):
 		for i in range(items.size()):
 			for j in range(i + 1, items.size()):

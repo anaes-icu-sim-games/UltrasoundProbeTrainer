@@ -1,13 +1,13 @@
 # Ultrasound Probe Trainer
 
-**Version 0.12.1 (December 2026).**
+**Version 0.13.0 (December 2026).**
 
 A free game for practising how to move an ultrasound probe to find a needle tip and keep it in view as the needle advances, as in ultrasound-guided regional anaesthesia. It is for people who are new to this, and it runs in a web browser on a computer or a phone.
 
 **Play it:** https://anaes-icu-sim-games.github.io/UltrasoundProbeTrainer/
 
 - On a computer, use the keyboard. The keys are listed under the image, and the Controls button switches to arrows you can click.
-- On a phone, hold it upright, and press and hold the arrows round the probe.
+- On a phone, hold it upright, and press and hold the arrows round the probe. Hide the instructions once you have read them; More brings them back.
 - The first visit downloads about 10 MB.
 
 ## What is in it

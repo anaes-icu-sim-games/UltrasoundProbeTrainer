@@ -62,6 +62,8 @@ func _open(id: String) -> void:
 				s = Sandbox.new()
 				s.setup(DataLoader.load_json("res://data/sandbox.json"), l, false)
 				root.add_child(s)
+				s.card_open = false  # the instructions have been read
+				s._phone_text()
 	await process_frame
 	await process_frame
 

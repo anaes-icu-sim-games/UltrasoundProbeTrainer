@@ -38,6 +38,14 @@ func _key(code: Key, on: bool) -> void:
 	Input.parse_input_event(e)
 	Input.flush_buffered_events()
 
+## On a phone, Restart is on the instructions card.
+func _restart_b() -> Control:
+	if s.restart_button.is_visible_in_tree():
+		return s.restart_button
+	s.card_open = true
+	s._phone_text()
+	return s.card_restart
+
 func _mouse(c: Control, on: bool) -> void:
 	var e := InputEventMouseButton.new()
 	e.button_index = MOUSE_BUTTON_LEFT
@@ -140,8 +148,8 @@ func _run() -> void:
 	_expect(s.track.blind == 0.0 and s.track.longest < 3.0 and s.nerve_entries == 0, "with no errors, inside the 3 mm advice")
 	_expect(n >= 4 and n <= 12, "in a sensible number of steps (%d)" % n)
 	await _shot("73_e_result")
-	_mouse(s.restart_button, true)
-	_mouse(s.restart_button, false)
+	_mouse(_restart_b(), true)
+	_mouse(_restart_b(), false)
 	await _wait(2)
 	_expect(not s.done and s.track.travel == 0.0 and s.track.longest == 0.0 and s.sim.tip_in_view(), "Restart starts afresh")
 	# Holding on with the probe still: the button this time.

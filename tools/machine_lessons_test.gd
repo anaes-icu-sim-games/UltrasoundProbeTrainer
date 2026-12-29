@@ -52,6 +52,8 @@ func _open(cfg, l: Dictionary) -> void:
 	# Always test with the arrows, whatever control style an earlier run left saved.
 	s.control_mode = "arrows"
 	s._apply_control_mode()
+	s.card_open = false  # the instructions have been read
+	s._phone_text()
 	await _wait(3)
 
 func _run() -> void:
@@ -176,7 +178,7 @@ func _run() -> void:
 	await _click(s.confirm_button)
 	_expect(s.done, "2.5 done")
 	await _shot("27_c_done")
-	await _click(s.find_children("*", "Button", true, false).filter(func(b): return b.text == "Restart")[0])
+	await _click(s.find_children("*", "Button", true, false).filter(func(b): return b.text == "Restart" and b.is_visible_in_tree())[0])
 	_expect(not s.done and s.sim.depth_i == 4 and s.sim.gain == 90.0, "2.5 restart puts the bad settings back")
 
 	print("failures: ", fails)

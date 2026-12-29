@@ -64,6 +64,16 @@ func setup(s: Sim, controls: Array = []) -> void:
 		reset.visible = "reset" in controls
 	refresh()
 
+## In the lessons, thumb-sized buttons on a phone.
+func size_for(portrait: bool) -> void:
+	for b in depth_buttons + gain_buttons:
+		b.custom_minimum_size = Vector2(62, 58) if portrait else Vector2(44, 44)
+		b.add_theme_font_size_override("font_size", 26 if portrait else 18)
+	for b in freq_buttons:
+		b.custom_minimum_size = Vector2(110, 58) if portrait else Vector2(58, 44)
+		b.add_theme_font_size_override("font_size", 15 if portrait else 13)
+	midline_button.custom_minimum_size = Vector2(140, 58) if portrait else Vector2(62, 44)
+
 ## A button that stays on until pressed again.
 func _switch(parent: Control, title: String, toggle: Callable) -> Button:
 	var b := _button(title, 62.0)

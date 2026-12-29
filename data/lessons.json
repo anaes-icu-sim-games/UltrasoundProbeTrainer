@@ -22,6 +22,7 @@
      "steps": [
       {
        "text": "The image is set too deep. The nerve is the round grey structure. Change the depth until it sits in the lower half of the screen, then press the button.",
+       "short": "Change the depth until the nerve sits in the lower half.",
        "set": {
         "depth_step": 4
        },
@@ -41,6 +42,7 @@
       },
       {
        "text": "This patient's nerve is deeper, and the image is now too shallow to show it. Find a depth that suits it.",
+       "short": "This nerve is deeper. Find a depth that suits it.",
        "set": {
         "depth_step": 1,
         "deeper_mm": 13.0
@@ -76,6 +78,7 @@
      "steps": [
       {
        "text": "This image is too dark. Raise the gain until the tissue is grey, the vessels are still black and the needle stands out.",
+       "short": "Too dark. Raise the gain until the needle stands out.",
        "set": {
         "gain": 20
        },
@@ -95,6 +98,7 @@
       },
       {
        "text": "Now it is too bright. Lower the gain until the vessels are black again and the needle stands out.",
+       "short": "Too bright. Lower the gain until the vessels are black.",
        "set": {
         "gain": 95
        },
@@ -129,6 +133,7 @@
      "steps": [
       {
        "text": "This nerve is about 2 cm deep. Try all three frequencies and choose the one that shows it best.",
+       "short": "Nerve about 2 cm deep. Which frequency is best?",
        "set": {
         "frequency": 2
        },
@@ -150,6 +155,7 @@
       },
       {
        "text": "This nerve is about 4.5 cm deep. Which frequency suits it now?",
+       "short": "Nerve about 4.5 cm deep. Which frequency now?",
        "set": {
         "frequency": 0,
         "depth_step": 4,
@@ -269,6 +275,7 @@
      "steps": [
       {
        "text": "Turn on the midline with the button under the image. A matching mark appears on the middle of the probe in the 3D view.",
+       "short": "Turn on the midline.",
        "set": {
         "midline": false
        },
@@ -278,6 +285,7 @@
       },
       {
        "text": "Now slide the probe along its length, towards the nerve, until the nerve sits on the dotted line.",
+       "short": "Slide until the nerve sits on the dotted line.",
        "check": {
         "type": "all",
         "checks": [
@@ -311,6 +319,7 @@
      "steps": [
       {
        "text": "The nerve is about 2 cm deep. Change the depth, frequency and gain until the nerve and the needle tip are both clear.",
+       "short": "Set depth, frequency and gain so the nerve and tip are clear.",
        "set": {
         "depth_step": 4,
         "gain": 90,
@@ -368,24 +377,28 @@
      "steps": [
       {
        "text": "Slide the probe away from you until the needle disappears from the image.",
+       "short": "Slide away from you until the needle disappears.",
        "check": {
         "type": "tip_lost"
        }
       },
       {
        "text": "Now slide back towards you until the tip is bright again.",
+       "short": "Slide back until the tip is bright again.",
        "check": {
         "type": "tip_in_view"
        }
       },
       {
        "text": "Slide towards you until the needle disappears on that side.",
+       "short": "Slide towards you until the needle disappears.",
        "check": {
         "type": "tip_lost"
        }
       },
       {
        "text": "Slide back until the tip is in view. Notice how little movement it took.",
+       "short": "Slide back until the tip is in view.",
        "check": {
         "type": "tip_in_view"
        }
@@ -406,6 +419,7 @@
      "steps": [
       {
        "text": "Fan the probe: tilt the far edge down a little. Only part of the needle stays in the beam: the shallow part.",
+       "short": "Tilt the far edge down a little, so only part of the needle shows.",
        "check": {
         "type": "all",
         "checks": [
@@ -422,18 +436,21 @@
       },
       {
        "text": "Keep rocking until the needle has gone.",
+       "short": "Keep going until the needle has gone.",
        "check": {
         "type": "tip_lost"
        }
       },
       {
        "text": "Rock back until the tip is in view again.",
+       "short": "Rock back until the tip is in view.",
        "check": {
         "type": "tip_in_view"
        }
       },
       {
        "text": "Try the other way: rock the near edge down until the needle has gone, then bring it back.",
+       "short": "Rock the near edge down until the needle has gone.",
        "check": {
         "type": "pose",
         "key": "rock",
@@ -442,6 +459,7 @@
       },
       {
        "text": "Fan back until the tip is in view again.",
+       "short": "Rock back until the tip is in view.",
        "check": {
         "type": "tip_in_view"
        }
@@ -462,6 +480,7 @@
      "steps": [
       {
        "text": "The tip is on the left of the image, away from the centre. Rotate the probe until the tip disappears.",
+       "short": "Rotate until the tip disappears.",
        "check": {
         "type": "all",
         "checks": [
@@ -478,6 +497,7 @@
       },
       {
        "text": "Only a few degrees lost the tip, because it is off-centre. Rotate back until the tip and the whole shaft are in view.",
+       "short": "Rotate back until the tip and whole shaft show.",
        "check": {
         "type": "all",
         "checks": [
@@ -508,6 +528,7 @@
      "steps": [
       {
        "text": "Press the right end of the probe down (the needle comes from the left). The needle gets brighter and reverberation lines appear under it.",
+       "short": "Press the right end down. The needle gets brighter.",
        "check": {
         "type": "pose",
         "key": "heel",
@@ -516,6 +537,7 @@
       },
       {
        "text": "Now press the left end down. The needle gets fainter.",
+       "short": "Press the left end down. The needle gets fainter.",
        "check": {
         "type": "pose",
         "key": "heel",
@@ -524,6 +546,7 @@
       },
       {
        "text": "Level the probe again.",
+       "short": "Level the probe again.",
        "check": {
         "type": "pose",
         "key": "heel",
@@ -546,12 +569,14 @@
      "steps": [
       {
        "text": "Press Labels to name the structures. The artery is the round black circle that pulses.",
+       "short": "Press Labels to name the structures.",
        "check": {
         "type": "labels"
        }
       },
       {
        "text": "Press harder until the veins collapse. The artery flattens a little but stays open and keeps pulsing, and the nerve hardly changes.",
+       "short": "Press harder until the veins collapse.",
        "check": {
         "type": "vein_collapsed",
         "max": 0.25
@@ -559,6 +584,7 @@
       },
       {
        "text": "Ease off until the veins fill again. Too much pressure can hide veins you need to avoid.",
+       "short": "Ease off until the veins fill again.",
        "check": {
         "type": "vein_open",
         "min": 0.9
@@ -566,6 +592,7 @@
       },
       {
        "text": "Ease off further until the ends of the image go dark: the probe is losing contact.",
+       "short": "Ease off until the ends of the image go dark.",
        "check": {
         "type": "pose",
         "key": "pressure",
@@ -574,6 +601,7 @@
       },
       {
        "text": "Go back to a gentle pressure, with good contact and the veins open.",
+       "short": "Go back to a gentle pressure, with the veins open.",
        "check": {
         "type": "all",
         "checks": [
@@ -612,6 +640,7 @@
      "steps": [
       {
        "text": "Advance until the tip is next to the nerve (within 1.5 mm), with the tip in view.",
+       "short": "Advance until the tip is next to the nerve.",
        "check": {
         "type": "reach_nerve"
        }
@@ -635,6 +664,7 @@
      "steps": [
       {
        "text": "Advance to the nerve. Each time the tip leaves the image, stop and slide or rock to find it before you advance again.",
+       "short": "Advance to the nerve. If the tip goes, stop and find it.",
        "check": {
         "type": "reach_nerve"
        }
@@ -658,6 +688,7 @@
      "steps": [
       {
        "text": "Advance to the nerve, keeping the tip in view.",
+       "short": "Advance to the nerve, keeping the tip in view.",
        "check": {
         "type": "reach_nerve"
        }
@@ -698,6 +729,7 @@
      "steps": [
       {
        "text": "Press Go. When the tip leaves the image, press Stop, slide to find it, then press Go again.",
+       "short": "Press Go. Press Stop when the tip leaves.",
        "check": {
         "type": "follow"
        }
@@ -734,6 +766,7 @@
      "steps": [
       {
        "text": "Press Go, and Stop when the tip leaves. Slide to find it, then rotate the probe to match the needle's line.",
+       "short": "Press Go. Press Stop when the tip leaves.",
        "check": {
         "type": "follow"
        }
@@ -782,6 +815,7 @@
      "steps": [
       {
        "text": "Press Go and watch the tip. When it goes, press Stop, work out how the probe has moved, and put it right.",
+       "short": "Press Go. Press Stop when the tip leaves.",
        "check": {
         "type": "follow"
        }
@@ -836,6 +870,7 @@
      "steps": [
       {
        "text": "Hold the button to advance, but only while you can see the tip. Stop beside the nerve (within 1.5 mm), with the tip in view.",
+       "short": "Hold to advance, only while you can see the tip.",
        "check": {
         "type": "follow"
        }
@@ -869,6 +904,7 @@
      "steps": [
       {
        "text": "Find the needle tip, then press 'I can see the tip'.",
+       "short": "Find the needle tip.",
        "check": {
         "type": "confirm_tip"
        }
@@ -895,6 +931,7 @@
      "steps": [
       {
        "text": "Find the needle tip, then press 'I can see the tip'.",
+       "short": "Find the needle tip.",
        "check": {
         "type": "confirm_tip"
        }
@@ -923,6 +960,7 @@
      "steps": [
       {
        "text": "Find the needle tip, then press 'I can see the tip'.",
+       "short": "Find the needle tip.",
        "check": {
         "type": "confirm_tip"
        }
@@ -950,6 +988,7 @@
      "steps": [
       {
        "text": "Find the needle tip, then press 'I can see the tip'.",
+       "short": "Find the needle tip.",
        "check": {
         "type": "confirm_tip"
        }
@@ -974,6 +1013,7 @@
      "steps": [
       {
        "text": "Find the needle tip, then press 'I can see the tip'.",
+       "short": "Find the needle tip.",
        "check": {
         "type": "confirm_tip"
        }
@@ -1011,6 +1051,7 @@
      "steps": [
       {
        "text": "Slide the probe away from you, along the needle. Watch the mark move deeper, and keep going until it vanishes.",
+       "short": "Slide away from you until the mark vanishes.",
        "check": {
         "type": "beyond_tip"
        },
@@ -1019,6 +1060,7 @@
       },
       {
        "text": "Now slide slowly back towards you until the mark just returns, and stop there.",
+       "short": "Slide slowly back until the mark just returns.",
        "check": {
         "type": "tip_in_view"
        }
@@ -1072,18 +1114,21 @@
      "steps": [
       {
        "text": "Slide away from you until the mark vanishes, then back until it just returns. Then press 'I can see the tip'.",
+       "short": "Slide away until the mark vanishes, then back until it returns.",
        "check": {
         "type": "confirm_tip"
        }
       },
       {
        "text": "Slide away from you until the mark vanishes, then back until it just returns. Then press 'I can see the tip'.",
+       "short": "Slide away until the mark vanishes, then back until it returns.",
        "check": {
         "type": "confirm_tip"
        }
       },
       {
        "text": "Slide away from you until the mark vanishes, then back until it just returns. Then press 'I can see the tip'.",
+       "short": "Slide away until the mark vanishes, then back until it returns.",
        "check": {
         "type": "confirm_tip"
        }
@@ -1118,6 +1163,7 @@
      "steps": [
       {
        "text": "Slide the probe about 1 mm away from you, advance until the mark appears, and stop. Repeat until the tip is within 1.5 mm of the nerve.",
+       "short": "Slide about 1 mm away, then advance until the mark appears.",
        "check": {
         "type": "follow"
        }
@@ -1160,6 +1206,7 @@
      "steps": [
       {
        "text": "Move the beam about 1 mm ahead, advance until the mark appears, and stop. Repeat until the tip is within 1.5 mm of the nerve.",
+       "short": "Move the beam 1 mm ahead, then advance until the mark appears.",
        "check": {
         "type": "follow"
        }

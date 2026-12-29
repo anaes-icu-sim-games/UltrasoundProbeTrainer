@@ -191,7 +191,7 @@ func _relayout() -> void:
 	_set_title()
 	right.custom_minimum_size = Vector2(0, 0) if portrait else Vector2(470, 0)
 	cards.vertical = true
-	arrows.radius = 26.0 if (portrait or DisplayServer.is_touchscreen_available()) else 21.0
+	arrows.size_for(portrait)
 	title_label.add_theme_font_size_override("font_size", 16 if portrait else 22)
 	_aim_camera()
 

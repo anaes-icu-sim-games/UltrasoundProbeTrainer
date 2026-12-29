@@ -427,7 +427,9 @@ func _relayout() -> void:
 	status_label.add_theme_font_size_override("font_size", 15 if portrait else 18)
 	message.add_theme_font_size_override("font_size", 14 if portrait else 16)
 	card.custom_minimum_size = Vector2(minf(size.x - 32.0, 560.0), 0)
-	arrows.radius = 26.0 if (DisplayServer.is_touchscreen_available() or portrait) else 19.0
+	arrows.size_for(portrait)
+	for b in moves_row.get_children():
+		b.custom_minimum_size.y = 50 if portrait else 44
 	if portrait:
 		view3d.dist = 115.0
 		view3d._update_camera()
